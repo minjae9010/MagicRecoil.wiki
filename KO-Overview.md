@@ -39,15 +39,15 @@
 | 좌클릭 | Slowness 줌 ON/OFF. 조준 중 이동속도가 줄고 반동 배율은 1.0 유지 |
 | 재장전·무기 교체·사망·로그아웃 | 연결한 훅으로 발사를 중지하고 조준 정리 |
 
-기존 총기 설정에 [right-click-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/main/examples/right-click-paimon.yml)과 [aim-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/main/examples/aim-paimon.yml)을 병합하세요. 현재 magic item, 탄약 변수, 재장전 조건, 발사체·소리·반동 주문을 유지합니다. 기존 사격 Buff의 마우스 바인딩을 제거하여 연사 루프를 하나만 실행하고, 이벤트 없는 direct 재장전에는 StopAutoFireSpell을 맨 앞에서 호출하세요. [전체 설정과 연동 안내](KO-Aiming)에서 세부 옵션과 이전 조작을 설명합니다.
+기존 총기 설정에 [right-click-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)과 [aim-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml)을 병합하세요. 현재 magic item, 탄약 변수, 재장전 조건, 발사체·소리·반동 주문을 유지합니다. 기존 사격 Buff의 마우스 바인딩을 제거하여 연사 루프를 하나만 실행하고, 이벤트 없는 direct 재장전에는 StopAutoFireSpell을 맨 앞에서 호출하세요. [전체 설정과 연동 안내](KO-Aiming)에서 세부 옵션과 이전 조작을 설명합니다.
 
 클라이언트 모드와 ProtocolLib은 필요 없습니다. BUFFERED_CLICK 모드는 총기를 망원경으로 바꾸거나 사용 컴포넌트를 붙이지 않습니다. 클라이언트 FOV 효과가 0%면 화면 확대는 보이지 않으며 시각적인 확대 정도와 전체 운영 총기는 게임 내 확인이 필요합니다. 자동 테스트 115개와 실제 Paper 입력·탄약/반동·포션 복원·재시작 검사를 통과했습니다. [검증 결과](KO-Testing#crackshot-조작-검증)를 참고하세요.
 
 ## 반동 테스트 GIF
 
-![Minecraft에서 18발 연사 시 반동이 누적되는 실제 화면](https://raw.githubusercontent.com/minjae9010/MagicRecoil/main/docs/media/recoil-demo.gif)
+![Minecraft에서 18발 연사 시 반동이 누적되는 실제 화면](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.2.0-alpha.1/docs/media/recoil-demo.gif)
 
-로컬 Paper 서버의 실제 Minecraft 1.21.11 화면을 MCP로 캡처했습니다. 3틱 간격으로 18발을 발사하며 `auto-return: false`, 마우스 보정 없음 설정입니다. 석궁은 화면 표시용이고 발사는 MagicSpells 주문으로 실행합니다. 캡처 속도는 약 **5 FPS**이므로 반동 누적과 최종 시점을 확인하는 용도이며, 실시간 부드러움 평가는 별도로 해야 합니다. [촬영 상세](KO-Testing#반동-시연-녹화)와 [재현용 구성](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md#visual-burst-fixture)을 참고하세요.
+로컬 Paper 서버의 실제 Minecraft 1.21.11 화면을 MCP로 캡처했습니다. 3틱 간격으로 18발을 발사하며 `auto-return: false`, 마우스 보정 없음 설정입니다. 석궁은 화면 표시용이고 발사는 MagicSpells 주문으로 실행합니다. 캡처 속도는 약 **5 FPS**이므로 반동 누적과 최종 시점을 확인하는 용도이며, 실시간 부드러움 평가는 별도로 해야 합니다. [촬영 상세](KO-Testing#반동-시연-녹화)와 [재현용 구성](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#visual-burst-fixture)을 참고하세요.
 
 > 이 GIF는 **0.1.0-alpha.1의 이전 패턴**을 촬영한 기록입니다. 현재 내장 valorant는 좌우 중심 이동과 누적 상승 상한을 사용하므로 결과가 다릅니다.
 
@@ -169,8 +169,8 @@ auto-return: false
 | [구조와 기술 조사](KO-Architecture) | Paper API·상대 패킷·ProtocolLib·NMS 비교 |
 | [테스트와 한계](KO-Testing) | 실제 확인한 항목, 재현 절차, 수동 검수 항목 |
 | [개발 가이드](KO-Development) | 빌드, 코드 구조, CI, 차기 버전 대응 |
-| [총기 예시 YAML](https://github.com/minjae9010/MagicRecoil/blob/main/examples/recoil-examples.yml) | 숫자 중심 프리셋과 사용자 패턴 |
-| [총기 반동 연동 YAML](https://github.com/minjae9010/MagicRecoil/blob/main/examples/weapon-integration.yml) | 기존 반동 주문 블록만 교체 |
+| [총기 예시 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/recoil-examples.yml) | 숫자 중심 프리셋과 사용자 패턴 |
+| [총기 반동 연동 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/weapon-integration.yml) | 기존 반동 주문 블록만 교체 |
 
 범용 연동 예시는 `Weapon_AR_Recoil`, `Weapon_AR_Projectile` 같은 영어 식별자를 사용하므로 기존 총기에 맞춰 모든 참조를 연결해야 합니다. 원본 전체를 검토·수정한 완성본은 아닙니다. 탄약·발사체·재장전·효과·ON/OFF 로직은 원본에서 유지하고 검증해야 합니다.
 
@@ -213,8 +213,8 @@ JDK 21을 설치하고 `JAVA_HOME`을 설정합니다. 최초 빌드는 Gradle, 
 
 ## 라이선스
 
-[GPL-3.0-only](https://github.com/minjae9010/MagicRecoil/blob/main/LICENSE). MagicSpells, PaperMC, Mojang, Microsoft, Riot Games의 공식 제품이 아닙니다. `valorant`는 위로 상승한 뒤 좌우로 흔들리는 형태를 설명하는 이름이며 해당 게임의 실제 패턴 데이터를 복제하지 않았습니다.
+[GPL-3.0-only](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/LICENSE). MagicSpells, PaperMC, Mojang, Microsoft, Riot Games의 공식 제품이 아닙니다. `valorant`는 위로 상승한 뒤 좌우로 흔들리는 형태를 설명하는 이름이며 해당 게임의 실제 패턴 데이터를 복제하지 않았습니다.
 
 ## 선택 기능: 조준
 
-[조준·사격 설정](KO-Aiming)에서 우클릭 AutoFire, 좌클릭 조준, 무기별 반동 감소와 transient 속도 modifier를 설명합니다. 기본 CrackShot식 모드는 총기 아이템을 수정하지 않고 5틱 발사 버퍼를 보충합니다. 좌클릭 Slowness 조준 예제는 기존 반동을 유지하고 조준 중 이동속도를 낮춥니다. 기본 사용·타임아웃 입력과 abilities 패킷 FOV도 선택할 수 있습니다. 확대는 클라이언트 FOV 효과 설정의 영향을 받으며 실제 망원경 배율은 아닙니다. 기존 Buff 사격도 유지합니다. [총기 플러그인 비교](KO-Input-Comparison)와 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/main/examples/right-click-paimon.yml)를 참고하세요. 정확한 좌클릭 HOLD와 자동 탄퍼짐 재정의는 계속 제외합니다.
+[조준·사격 설정](KO-Aiming)에서 우클릭 AutoFire, 좌클릭 조준, 무기별 반동 감소와 transient 속도 modifier를 설명합니다. 기본 CrackShot식 모드는 총기 아이템을 수정하지 않고 5틱 발사 버퍼를 보충합니다. 좌클릭 Slowness 조준 예제는 기존 반동을 유지하고 조준 중 이동속도를 낮춥니다. 기본 사용·타임아웃 입력과 abilities 패킷 FOV도 선택할 수 있습니다. 확대는 클라이언트 FOV 효과 설정의 영향을 받으며 실제 망원경 배율은 아닙니다. 기존 Buff 사격도 유지합니다. [총기 플러그인 비교](KO-Input-Comparison)와 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)를 참고하세요. 정확한 좌클릭 HOLD와 자동 탄퍼짐 재정의는 계속 제외합니다.

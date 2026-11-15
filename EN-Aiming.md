@@ -33,7 +33,7 @@ MagicRecoil adds `dev.magicrecoil.spells.AimSpell` and `dev.magicrecoil.spells.S
 
 ## Binding and configuration
 
-Use the [Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/main/examples/aim-paimon.yml). MagicSpells must already know the magic item `파이먼` and the existing `Weapon_파이먼_반동` RecoilSpell. For a plain test item:
+Use the [Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml). MagicSpells must already know the magic item `파이먼` and the existing `Weapon_파이먼_반동` RecoilSpell. For a plain test item:
 
 ```yaml
 Gun_Aim:
@@ -87,7 +87,7 @@ Death, logout, item drop, teleport, world change, MagicSpells reload/disable, Ai
 
 ## Recoil and existing Buff guns
 
-The full existing chain remains `Weapon_파이먼_Buff → Weapon_파이먼_Left_Ticks → Weapon_파이먼_Beam → Weapon_파이먼_반동`. Keep ammunition variable `Paimon`, reload modifiers, sounds, particles and the successful-fire branch. For the new controls, remove the old firing Buff mouse bindings, register AutoFireSpell with `use-item`, and bind ADS to left click. Keep legacy Buff definitions available but do not run both fire loops simultaneously. See [the right-click Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/main/examples/right-click-paimon.yml). The previous right-click ADS example is preserved in [aim-paimon-legacy.yml](https://github.com/minjae9010/MagicRecoil/blob/main/examples/aim-paimon-legacy.yml). Disable ADS with `enabled: false` and `/ms reload`; remove/disable AutoFireSpell to restore the old controls.
+The full existing chain remains `Weapon_파이먼_Buff → Weapon_파이먼_Left_Ticks → Weapon_파이먼_Beam → Weapon_파이먼_반동`. Keep ammunition variable `Paimon`, reload modifiers, sounds, particles and the successful-fire branch. For the new controls, remove the old firing Buff mouse bindings, register AutoFireSpell with `use-item`, and bind ADS to left click. Keep legacy Buff definitions available but do not run both fire loops simultaneously. See [the right-click Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml). The previous right-click ADS example is preserved in [aim-paimon-legacy.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon-legacy.yml). Disable ADS with `enabled: false` and `/ms reload`; remove/disable AutoFireSpell to restore the old controls.
 
 Only names listed in `recoil-spells` receive reduction. Pattern sampling, `vertical`, `horizontal`, `growth`, random sequence, reset timing, steps and `require-success-of` remain in their original order. Each completed shot impulse is multiplied on both axes before it enters the existing smoothing buffer. Pattern progress and rise-cap accounting use the original unscaled pattern: sustained `0.5` ADS halves the total rise too. Changing ADS mid-burst keeps its phase. Previously queued impulses retain the multiplier used when fired; auto-return accounts for actual delivered rotation. No shared RecoilSettings or BeamSpell values are mutated.
 
@@ -140,4 +140,4 @@ BeamSpell's private ConfigData spread can be configured dynamically by weapon au
 
 ## Verification
 
-See [ADS test evidence](EN-Testing#ads-extension-verification) and the [runtime fixture](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md#ads-integration-fixture). Unit tests, protocol-driven checks on real Paper, human mouse/rendering checks and production gun acceptance are reported separately.
+See [ADS test evidence](EN-Testing#ads-extension-verification) and the [runtime fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#ads-integration-fixture). Unit tests, protocol-driven checks on real Paper, human mouse/rendering checks and production gun acceptance are reported separately.

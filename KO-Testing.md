@@ -71,15 +71,15 @@
 
 발사체 시험은 `check-plugins: true`와 별도 진단 플러그인으로 첫 이동 속도를 확인합니다. 제공된 시험 주문의 방향을 확인한 것이며 원본 총기에 저장된 다른 위치·방향 데이터를 대신 검증하지는 않습니다.
 
-재현용 설정, 버전을 고정한 Node 클라이언트, 선택적 진단 JAR은 [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md)에 있습니다. ProtocolLib은 비교 시험용이며 애드온 실행 의존성이 아닙니다.
+재현용 설정, 버전을 고정한 Node 클라이언트, 선택적 진단 JAR은 [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md)에 있습니다. ProtocolLib은 비교 시험용이며 애드온 실행 의존성이 아닙니다.
 
 ## 반동 시연 녹화
 
-![18발 연사 반동 실제 테스트](https://raw.githubusercontent.com/minjae9010/MagicRecoil/main/docs/media/recoil-demo.gif)
+![18발 연사 반동 실제 테스트](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.2.0-alpha.1/docs/media/recoil-demo.gif)
 
 이 절의 GIF와 수치는 **0.1.0-alpha.1 당시의 기록**이며 현재 내장 패턴의 기준값이 아닙니다.
 
-2026-11-14에 [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/spells-demo.yml)과 위의 Paper/MagicSpells/애드온 버전으로 촬영했습니다. Mineflayer MCP가 `ms cast as RecoilCamera Demo_Burst`를 실행했으며 마우스 입력은 없었습니다. 발사체는 `targeting=none`으로 매 발 현재 시전자 방향을 읽은 뒤 새 반동을 적용합니다. 손에 든 석궁은 표시용이며 이 구성에는 마우스 발사 연결, 탄약, 데미지 처리가 없습니다.
+2026-11-14에 [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/spells-demo.yml)과 위의 Paper/MagicSpells/애드온 버전으로 촬영했습니다. Mineflayer MCP가 `ms cast as RecoilCamera Demo_Burst`를 실행했으며 마우스 입력은 없었습니다. 발사체는 `targeting=none`으로 매 발 현재 시전자 방향을 읽은 뒤 새 반동을 적용합니다. 손에 든 석궁은 표시용이며 이 구성에는 마우스 발사 연결, 탄약, 데미지 처리가 없습니다.
 
 | 측정 항목 | 전 → 후 |
 | --- | --- |
@@ -96,7 +96,7 @@
 
 원본은 약 12.1초 동안 61프레임으로, 캡처 속도는 **약 5 FPS**입니다. GIF는 원래 시간 간격을 유지한 7초 구간을 사용하며 게임 화면을 960×540으로 축소하고 위에 64픽셀 설명 띠를 추가했습니다. 반복 경계에서 처음 표적으로 돌아가는 것은 GIF의 재시작입니다. 게임 화면을 합성하거나 중간 움직임을 생성하지 않았습니다. 이 프레임률로 실시간 부드러움이나 실제 마우스 조작감을 판정할 수는 없습니다.
 
-해시는 [촬영 메타데이터](https://github.com/minjae9010/MagicRecoil/blob/main/docs/media/recoil-demo.json), 재현 방법은 [테스트 안내](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md#visual-burst-fixture)에 있습니다. 촬영 도구 없이 일반 1.21.11 클라이언트에서도 같은 주문을 실행할 수 있습니다.
+해시는 [촬영 메타데이터](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/docs/media/recoil-demo.json), 재현 방법은 [테스트 안내](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#visual-burst-fixture)에 있습니다. 촬영 도구 없이 일반 1.21.11 클라이언트에서도 같은 주문을 실행할 수 있습니다.
 
 한국어 재현 순서:
 
@@ -144,7 +144,7 @@
 - 파이먼 형태의 대표 구성: Buff → PassiveSpell → Beam → 성공 검증 반동에서 탄약 차감과 재장전 차단을 유지하면서 조준 배율을 적용합니다. 운영 환경의 피해 유형·사운드·리소스팩·외부 명령어는 의도적으로 제외한 구성입니다.
 - 조준 상태에서 Paper를 정상 종료하고 같은 폐기용 서버에 테스트를 다시 실행하여 transient modifier 정리와 재시작·접속을 확인합니다. JVM 강제 종료 검증은 아닙니다.
 
-[커밋된 ADS 서버 검사](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md#ads-integration-fixture)로 재현할 수 있습니다. 합성 클라이언트는 화면이나 물리적인 보행 속도를 측정하지 않습니다. 실제 마우스 감각, 양손 중복 아이템, 상호작용 블록, 지연·안티치트, 전체 운영 파이먼 구성은 추가 게임 내 검증이 필요합니다. 정확한 좌클릭 HOLD·실제 망원경·자동 탄퍼짐은 구현하지 않았습니다. 우클릭 입력과 선택 FOV 패킷은 아래 확장 검증에서 구분하여 보고합니다.
+[커밋된 ADS 서버 검사](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#ads-integration-fixture)로 재현할 수 있습니다. 합성 클라이언트는 화면이나 물리적인 보행 속도를 측정하지 않습니다. 실제 마우스 감각, 양손 중복 아이템, 상호작용 블록, 지연·안티치트, 전체 운영 파이먼 구성은 추가 게임 내 검증이 필요합니다. 정확한 좌클릭 HOLD·실제 망원경·자동 탄퍼짐은 구현하지 않았습니다. 우클릭 입력과 선택 FOV 패킷은 아래 확장 검증에서 구분하여 보고합니다.
 
 ## 우클릭 연사와 FOV 검증
 

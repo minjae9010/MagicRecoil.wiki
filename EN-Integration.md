@@ -42,7 +42,7 @@ spells:
   - Weapon_AR_Recoil
 ```
 
-This is a **fragment**, not a complete replacement for `Weapon_AR_FireLoop`. The original weapon file was not attached. Therefore its ammo conditions, reload spell name, projectile success semantics, and firing buff lifecycle could not be audited. [weapon-integration.yml](https://github.com/minjae9010/MagicRecoil/blob/main/examples/weapon-integration.yml) is safe to review as a recoil block replacement; it is not a claim of a completed original-file migration.
+This is a **fragment**, not a complete replacement for `Weapon_AR_FireLoop`. The original weapon file was not attached. Therefore its ammo conditions, reload spell name, projectile success semantics, and firing buff lifecycle could not be audited. [weapon-integration.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/weapon-integration.yml) is safe to review as a recoil block replacement; it is not a claim of a completed original-file migration.
 
 ## Why the success guard exists
 
@@ -120,4 +120,4 @@ This supports numeric changes and newly added recoil spells with `/ms reload`. I
 
 ## Adding ADS to a Buff gun
 
-Follow [ADS ownership and Buff integration](EN-Aiming#recoil-and-existing-buff-guns) and the [Paimon merge example](https://github.com/minjae9010/MagicRecoil/blob/main/examples/aim-paimon.yml). For the new layout, bind ADS to left click and register AutoFireSpell through use-item. Retain the complete successful-fire path and add StopAimSpell / StopAutoFireSpell to eventless reload chains. See the [right-click firing fragment](https://github.com/minjae9010/MagicRecoil/blob/main/examples/right-click-paimon.yml). Extract PassiveSpell shot processing into an ordinary synchronous firing entry; do not replace it with a direct Beam call or run both firing loops together.
+Follow [ADS ownership and Buff integration](EN-Aiming#recoil-and-existing-buff-guns) and the [Paimon merge example](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml). For the new layout, bind ADS to left click and register AutoFireSpell through use-item. Retain the complete successful-fire path and add StopAimSpell / StopAutoFireSpell to eventless reload chains. See the [right-click firing fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml). Extract PassiveSpell shot processing into an ordinary synchronous firing entry; do not replace it with a direct Beam call or run both firing loops together.

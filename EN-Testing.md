@@ -71,15 +71,15 @@ Current valorant checks additionally verify cumulative left/right offsets, cente
 
 The particle-projectile check uses `check-plugins: true` and the separate runtime probe to observe the first tracker velocity. It validates the supplied fixture's launch direction; it does not validate a production weapon that caches a different origin or aim.
 
-Reproduce using [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md). The fixture includes a dependency-pinned client, spell YAML, and optional `runtimeProbeJar` task. ProtocolLib is only an optional comparison tool, not a MagicRecoil requirement.
+Reproduce using [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md). The fixture includes a dependency-pinned client, spell YAML, and optional `runtimeProbeJar` task. ProtocolLib is only an optional comparison tool, not a MagicRecoil requirement.
 
 ## Recorded recoil demo
 
-![Actual 18-shot recoil test](https://raw.githubusercontent.com/minjae9010/MagicRecoil/main/docs/media/recoil-demo.gif)
+![Actual 18-shot recoil test](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.2.0-alpha.1/docs/media/recoil-demo.gif)
 
 This section records **legacy 0.1.0-alpha.1 behavior**, not the current built-in pattern baseline.
 
-Recorded on 2026-11-14 using [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/spells-demo.yml), the same Paper/MagicSpells/addon versions listed above, and no mouse input. A Mineflayer MCP controller invoked `ms cast as RecoilCamera Demo_Burst`. Each projectile uses `targeting=none` to read the caster's current aim before the new recoil impulse. The held crossbow is a prop; this test does not implement mouse-triggered firing, ammunition, or damage.
+Recorded on 2026-11-14 using [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/spells-demo.yml), the same Paper/MagicSpells/addon versions listed above, and no mouse input. A Mineflayer MCP controller invoked `ms cast as RecoilCamera Demo_Burst`. Each projectile uses `targeting=none` to read the caster's current aim before the new recoil impulse. The held crossbow is a prop; this test does not implement mouse-triggered firing, ammunition, or damage.
 
 | Measurement | Before → after |
 | --- | --- |
@@ -96,7 +96,7 @@ The original 1280×720 PNG frames came from Minecraft's `ScreenshotRecorder`, vi
 
 The source capture contains 61 frames over about 12.1 seconds (**approximately 5 FPS**). The README GIF keeps seven seconds at the captured timing, scales the game image to 960×540, and adds a 64-pixel caption strip. It loops; the transition back to the initial target at the loop boundary is the GIF restarting. No generated game frames or motion interpolation are used. This sampling rate does not establish live animation smoothness or human mouse comfort.
 
-See [capture metadata](https://github.com/minjae9010/MagicRecoil/blob/main/docs/media/recoil-demo.json) for hashes and [reproduction steps](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md#visual-burst-fixture). A normal 1.21.11 client can run the same spell fixture without Fabric or the capture helper.
+See [capture metadata](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/docs/media/recoil-demo.json) for hashes and [reproduction steps](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#visual-burst-fixture). A normal 1.21.11 client can run the same spell fixture without Fabric or the capture helper.
 
 ## Human acceptance checklist
 
@@ -136,7 +136,7 @@ Test date: **2026-11-15 (Asia/Seoul)**. Target: Paper **1.21.11 build 132**, com
 - Representative Paimon fixture: Buff → PassiveSpell → Beam → success-gated recoil preserves ammunition consumption and reload blocking while ADS scales recoil. This intentionally omits the production damage types, sounds, resource pack and external commands.
 - The fixture stops Paper with ADS active; transient modifier cleanup, clean restart and join are checked by rerunning the fixture against the same disposable server. This is not a JVM crash test.
 
-Run [the committed ADS fixture](https://github.com/minjae9010/MagicRecoil/blob/main/tests/runtime/README.md#ads-integration-fixture). Its headless clients do not render FOV or measure physical walking speed. Human mouse feel, off-hand duplicate-item bindings, interactable blocks, network latency/anti-cheat and the complete production Paimon configuration remain acceptance checks. Exact left-click HOLD, native spyglass and automatic spread have no implementation to test. See the new firing/FOV checks below for right-click tracking and optional FOV packets.
+Run [the committed ADS fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#ads-integration-fixture). Its headless clients do not render FOV or measure physical walking speed. Human mouse feel, off-hand duplicate-item bindings, interactable blocks, network latency/anti-cheat and the complete production Paimon configuration remain acceptance checks. Exact left-click HOLD, native spyglass and automatic spread have no implementation to test. See the new firing/FOV checks below for right-click tracking and optional FOV packets.
 
 ## Right-click firing and FOV verification
 

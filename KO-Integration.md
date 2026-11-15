@@ -43,7 +43,7 @@ spells:
   - Weapon_AR_Recoil
 ```
 
-이것은 전체 주문을 대체하는 YAML이 아닌 **일부분**입니다. 원본 파일이 제공되지 않아 실제 탄약 검사, 재장전 주문 이름, 발사체의 성공 판정, 버프 생명주기를 분석하지 못했습니다. [범용 총기 예시](https://github.com/minjae9010/MagicRecoil/blob/main/examples/weapon-integration.yml)는 반동 블록 교체용으로 검토해야 합니다.
+이것은 전체 주문을 대체하는 YAML이 아닌 **일부분**입니다. 원본 파일이 제공되지 않아 실제 탄약 검사, 재장전 주문 이름, 발사체의 성공 판정, 버프 생명주기를 분석하지 못했습니다. [범용 총기 예시](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/weapon-integration.yml)는 반동 블록 교체용으로 검토해야 합니다.
 
 ## 발사 성공 확인이 필요한 이유
 
@@ -121,8 +121,8 @@ Beta 18은 기존 주문을 정리하고 외부 클래스 로더 목록을 비�
 
 ## Buff 총기에 조준 추가
 
-[조준과 기존 Buff 연동](KO-Aiming#기존-buff-총기와-반동-연동), [파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/main/examples/aim-paimon.yml)를 참고하세요. 새 조작에서는 조준을 좌클릭에 배정하고 연사는 AutoFireSpell의 use-item으로 등록하며 기존 발사 성공 경로 전체를 보존하세요. 이벤트가 없는 재장전에는 StopAimSpell·StopAutoFireSpell을 추가하며 PassiveSpell 발사를 Beam 직접 호출로 대체하지 않습니다.
+[조준과 기존 Buff 연동](KO-Aiming#기존-buff-총기와-반동-연동), [파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml)를 참고하세요. 새 조작에서는 조준을 좌클릭에 배정하고 연사는 AutoFireSpell의 use-item으로 등록하며 기존 발사 성공 경로 전체를 보존하세요. 이벤트가 없는 재장전에는 StopAimSpell·StopAutoFireSpell을 추가하며 PassiveSpell 발사를 Beam 직접 호출로 대체하지 않습니다.
 
 ## 우클릭 연사 연동
 
-선택 AutoFireSpell은 우클릭 입력과 발사 처리 주문의 호출 주기만 관리합니다. 탄약·발사체·데미지·재장전은 기존 MagicSpells 주문에 남깁니다. [전체 입력 설정](KO-Aiming#우클릭-자동-사격)과 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/main/examples/right-click-paimon.yml)를 참고하세요. 새 조작에서는 좌클릭을 조준에 배정하고 기존 Buff의 마우스 바인딩을 제거합니다. PassiveSpell의 성공 처리 전체를 일반 동기 발사 진입점으로 분리하여 호출하며 두 연사 루프를 동시에 실행하지 마세요. 이벤트 없는 재장전에는 StopAutoFireSpell을 맨 앞에 추가합니다.
+선택 AutoFireSpell은 우클릭 입력과 발사 처리 주문의 호출 주기만 관리합니다. 탄약·발사체·데미지·재장전은 기존 MagicSpells 주문에 남깁니다. [전체 입력 설정](KO-Aiming#우클릭-자동-사격)과 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)를 참고하세요. 새 조작에서는 좌클릭을 조준에 배정하고 기존 Buff의 마우스 바인딩을 제거합니다. PassiveSpell의 성공 처리 전체를 일반 동기 발사 진입점으로 분리하여 호출하며 두 연사 루프를 동시에 실행하지 마세요. 이벤트 없는 재장전에는 StopAutoFireSpell을 맨 앞에 추가합니다.
