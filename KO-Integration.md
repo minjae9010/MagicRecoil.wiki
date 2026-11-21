@@ -4,6 +4,8 @@
 
 기존 총기의 발사·탄약·재장전을 유지하면서 반동 주문을 연결하는 문서입니다. 먼저 [최소 주문](KO-Getting-Started)을 확인하고, 아래 교체 예시 → 성공 확인 → 중지 처리 순서로 적용하세요.
 
+[명중 설정과 파티클·빔 연동](KO-Hit-Detection)에서 즉시 명중, 파티클 발사체, 빔의 피해 설정을 확인할 수 있습니다.
+
 <!-- toc:start -->
 ## 목차
 
@@ -16,6 +18,7 @@
 - [문제 해결](#문제-해결)
 - [Buff 총기에 조준 추가](#buff-총기에-조준-추가)
 - [우클릭 연사 연동](#우클릭-연사-연동)
+- [단발 클릭 간격](#단발-클릭-간격)
 <!-- toc:end -->
 
 ## 총기 동작을 유지하고 반동만 교체하기
@@ -126,3 +129,21 @@ Beta 18은 기존 주문을 정리하고 외부 클래스 로더 목록을 비�
 ## 우클릭 연사 연동
 
 선택 AutoFireSpell은 우클릭 입력과 발사 처리 주문의 호출 주기만 관리합니다. 탄약·발사체·데미지·재장전은 기존 MagicSpells 주문에 남깁니다. [전체 입력 설정](KO-Aiming#우클릭-자동-사격)과 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)를 참고하세요. 새 조작에서는 좌클릭을 조준에 배정하고 기존 Buff의 마우스 바인딩을 제거합니다. PassiveSpell의 성공 처리 전체를 일반 동기 발사 진입점으로 분리하여 호출하며 두 연사 루프를 동시에 실행하지 마세요. 이벤트 없는 재장전에는 StopAutoFireSpell을 맨 앞에 추가합니다.
+
+## 단발 클릭 간격
+
+MagicSpells Beta 18의 `left-click-cast-item`과 `right-click-cast-item`은 기본 `global-cooldown` 500ms 안에 들어온 추가 클릭을 건너뜁니다. 클릭이 직접 연결된 발사 주문에 `ignore-global-cooldown: true`를 추가하면 해당 주문에만 이 제한을 해제합니다. 총기별 `cooldown`과 탄약·재장전 조건은 그대로 적용됩니다. `AutoFireSpell`은 별도의 `interval-ticks` 설정을 사용합니다.
+
+MagicSpells의 주문 YAML에 아래 블록을 추가하고 `/ms reload`를 실행하세요. 다른 주문에 연결되지 않은 막대기를 주 손에 들고, 일반 근접 공격 거리 밖에 있는 대상(예: 5블록 거리)을 향해 좌클릭하세요. `cooldown: 0.2`는 이 주문의 최소 시전 간격을 0.2초로 설정합니다.
+
+```yaml
+Test_SingleShot:
+  spell-class: dev.magicrecoil.spells.HitSpell
+  always-granted: true
+  left-click-cast-item: stick
+  ignore-global-cooldown: true
+  cooldown: 0.2
+  can-target: [players, nonplayers]
+  range: 64
+  damage: 4
+```

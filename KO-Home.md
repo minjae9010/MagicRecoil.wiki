@@ -30,6 +30,8 @@
 | 수평 반동 켜기 | [반동 로직](KO-Recoil-Logic) | vertical의 수평 0, random 예시, valorant 첫 4발 |
 | 각 옵션의 범위 확인 | [설정 전체 표](KO-Configuration) | 기본값, 단위, 유효성 검사, 적용 순서 |
 | 기존 총기에 적용 | [연동 가이드](KO-Integration) | Beam/PP 성공 이름, 호출 순서, 재장전 중지 |
+| 명중·피해 설정과 발사체 연동 | [명중 설정과 파티클·빔 연동](KO-Hit-Detection) | 헤드샷, 방향·거리 배율, 적중 스펠 |
+| 단발 입력 설정 | [단발 클릭 간격](KO-Integration#단발-클릭-간격) | 공통 클릭 쿨다운과 테스트용 YAML |
 | 선택 조준·우클릭 연사 추가 | [조준과 입력](KO-Aiming) | 전체 설정, 파이먼 연동, 사용 상태·반복 입력과 FOV 한계 |
 | 기존 총기 조작 비교 | [총기 플러그인 비교](KO-Input-Comparison) | CrackShot 발사 큐, 반복 입력 타임아웃과 조준 구현 |
 | 안 되는 원인 찾기 | [증상별 문제 해결](KO-Troubleshooting) | 수평 0, 전체 무반동, 초기화, 강도·탄퍼짐 |

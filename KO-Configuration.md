@@ -6,6 +6,8 @@
 
 이미 실행되는 반동의 수치를 조정할 때 보는 참조표입니다. 처음 설치는 [빠른 시작](KO-Getting-Started), 계산 원리는 [반동 로직](KO-Recoil-Logic), 증상 진단은 [문제 해결](KO-Troubleshooting)을 먼저 확인하세요.
 
+[HitSpell의 피해·헤드샷·방향·거리 설정표](KO-Hit-Detection#데미지와-설정-범위)도 참고하세요.
+
 <!-- toc:start -->
 ## 목차
 

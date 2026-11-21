@@ -30,6 +30,8 @@ A working recoil spell does not establish that ammunition or reload integration 
 | Enable horizontal recoil | [Recoil logic](EN-Recoil-Logic) | Zero yaw in vertical, random example, first four valorant shots |
 | Look up an option | [Configuration](EN-Configuration) | Defaults, units, valid ranges, operation order |
 | Connect an existing gun | [Integration](EN-Integration) | Beam/PP guard names, shot order, reload cancellation |
+| Configure hits and connect projectiles | [Hit settings and particle/beam integration](EN-Hit-Detection) | Headshots, directional and distance multipliers, impact callbacks |
+| Configure single-shot clicks | [Single-shot click timing](EN-Integration#single-shot-click-timing) | Global click cooldown and a test YAML example |
 | Add optional ADS and right-click firing | [Aiming and input](EN-Aiming) | Full settings, Paimon integration, native/repeated input and FOV limits |
 | Compare existing gun controls | [Gun-plugin comparison](EN-Input-Comparison) | CrackShot firing queue, repeated-click timeouts and scope implementations |
 | Diagnose a failure | [Troubleshooting](EN-Troubleshooting) | Missing yaw, no recoil, resets, strength and spread |

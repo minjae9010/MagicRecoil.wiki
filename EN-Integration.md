@@ -4,6 +4,8 @@
 
 Connect recoil while preserving the existing firing, ammunition, and reload logic. Verify the [minimal spell](EN-Getting-Started), then follow replacement → success gating → stop hooks.
 
+See [Hit settings and particle/beam integration](EN-Hit-Detection) for instant ray shots and damage callbacks on existing particle projectiles and beams.
+
 <!-- toc:start -->
 ## On this page
 
@@ -15,6 +17,7 @@ Connect recoil while preserving the existing firing, ammunition, and reload logi
 - [`/ms reload`](#ms-reload)
 - [Troubleshooting](#troubleshooting)
 - [Adding ADS to a Buff gun](#adding-ads-to-a-buff-gun)
+- [Single-shot click timing](#single-shot-click-timing)
 <!-- toc:end -->
 
 ## Preserve the gun, replace the recoil
@@ -121,3 +124,21 @@ This supports numeric changes and newly added recoil spells with `/ms reload`. I
 ## Adding ADS to a Buff gun
 
 Follow [ADS ownership and Buff integration](EN-Aiming#recoil-and-existing-buff-guns) and the [Paimon merge example](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml). For the new layout, bind ADS to left click and register AutoFireSpell through use-item. Retain the complete successful-fire path and add StopAimSpell / StopAutoFireSpell to eventless reload chains. See the [right-click firing fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml). Extract PassiveSpell shot processing into an ordinary synchronous firing entry; do not replace it with a direct Beam call or run both firing loops together.
+
+## Single-shot click timing
+
+The MagicSpells Beta 18 `left-click-cast-item` and `right-click-cast-item` bindings skip further clicks within the default 500 ms `global-cooldown`. Set `ignore-global-cooldown: true` on the firing spell with the click binding to bypass that check for the spell. Its own `cooldown`, ammunition, and reload rules still apply. `AutoFireSpell` has a separate `interval-ticks` setting.
+
+Add this block to a MagicSpells spell YAML file and run `/ms reload`. Hold an unbound stick in your main hand and left-click toward a target outside melee reach, for example five blocks away. `cooldown: 0.2` sets a 0.2-second minimum interval for this spell.
+
+```yaml
+Test_SingleShot:
+  spell-class: dev.magicrecoil.spells.HitSpell
+  always-granted: true
+  left-click-cast-item: stick
+  ignore-global-cooldown: true
+  cooldown: 0.2
+  can-target: [players, nonplayers]
+  range: 64
+  damage: 4
+```

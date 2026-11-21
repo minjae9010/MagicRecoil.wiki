@@ -6,6 +6,8 @@ All options below live in an individual MagicSpells spell. Values are literal YA
 
 A lookup reference for tuning a working spell. Start with [Getting started](EN-Getting-Started) for installation, [Recoil logic](EN-Recoil-Logic) for calculations, or [Troubleshooting](EN-Troubleshooting) for diagnosis.
 
+See the [HitSpell reference for damage, headshots, direction, and distance](EN-Hit-Detection#damage-and-option-ranges).
+
 <!-- toc:start -->
 ## On this page
 
