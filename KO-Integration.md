@@ -4,12 +4,12 @@
 
 기존 총기의 발사·탄약·재장전을 유지하면서 반동 주문을 연결하는 문서입니다. 먼저 [최소 주문](KO-Getting-Started)을 확인하고, 아래 교체 예시 → 성공 확인 → 중지 처리 순서로 적용하세요.
 
-[명중 설정과 파티클·빔 연동](KO-Hit-Detection)에서 즉시 명중, 파티클 발사체, 빔의 피해 설정을 확인할 수 있습니다.
-
 <!-- toc:start -->
 ## 목차
 
 - [총기 동작을 유지하고 반동만 교체하기](#총기-동작을-유지하고-반동만-교체하기)
+- [선택적 조준 상태](#선택적-조준-상태)
+- [단발 공격 쿨타임 표시](#단발-공격-쿨타임-표시)
 - [발사 성공 확인이 필요한 이유](#발사-성공-확인이-필요한-이유)
   - [호출 방식별 주의점](#호출-방식별-주의점)
 - [재장전과 중지 연결](#재장전과-중지-연결)
@@ -46,7 +46,28 @@ spells:
   - Weapon_AR_Recoil
 ```
 
-이것은 전체 주문을 대체하는 YAML이 아닌 **일부분**입니다. 원본 파일이 제공되지 않아 실제 탄약 검사, 재장전 주문 이름, 발사체의 성공 판정, 버프 생명주기를 분석하지 못했습니다. [범용 총기 예시](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/weapon-integration.yml)는 반동 블록 교체용으로 검토해야 합니다.
+이것은 전체 주문을 대체하는 YAML이 아닌 **일부분**입니다. 원본 파일이 제공되지 않아 실제 탄약 검사, 재장전 주문 이름, 발사체의 성공 판정, 버프 생명주기를 분석하지 못했습니다. [범용 총기 예시](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/weapon-integration.yml)는 반동 블록 교체용으로 검토해야 합니다.
+
+선택적 헤드샷·6방향·거리 데미지·적중 스펠은 [HitSpell 연동](KO-Hit-Detection)을 참고하세요.
+
+## 선택적 조준 상태
+
+`dev.magicrecoil.spells.AimSpell`과 `StopAimSpell`로 조준 중 이동속도와 지정한 반동 주문의 배율을 조정할 수 있습니다. 조준 YAML 예제를 기존 MagicSpells 입력 분기에 연결하세요. 확대를 생략했을 때 기본값은 토글 조준, 이동속도 0.65배, 지정한 반동 0.5배입니다. `recoil-spells`에는 해당 무기의 RecoilSpell 이름을 나열합니다. 기본 이동 반동 배율 1.5를 쓰면 조준 이동 중에는 반동 상한에 닿기 전 기준으로 기본 반동의 0.75배가 적용됩니다. [조준 YAML 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-integration.yml)
+
+`toggle: false`는 반복 호출해도 중첩하지 않는 활성화 모드이며 마우스 홀드 감지는 아닙니다. `StopAimSpell` 또는 `stop-on-spells` / `stop-on-buff-end`로 종료합니다. `cancel-on-item-swap`과 `cancel-on-hand-swap`은 독립적이며 기본 true입니다. 슬롯 변경 취소를 끄면 원래 슬롯과 아이템을 다시 들었을 때만 효과가 복구됩니다. 이동속도는 이름 있는 임시 속성 배율로 적용하여 기존 기본 속도와 다른 플러그인의 속성 배율을 보존합니다.
+
+사망·로그아웃·텔레포트·월드 변경·아이템 드롭·MagicSpells 리로드·플러그인 종료 시 조준을 정리합니다. `/magicrecoil reset`은 반동과 조준을 함께 초기화합니다. `movement-speed-multiplier`는 0.01..1, `recoil-multiplier`는 0..1의 유한한 YAML 숫자여야 합니다.
+
+## 단발 공격 쿨타임 표시
+
+기존 단발 주문에서 `cooldown`과 같은 깊이에 `attack-cooldown-indicator: true`를 추가하세요. 실제 발사 간격은 MagicSpells의 `cooldown` 값으로 계속 제어됩니다. 발사에 성공해 쿨타임이 시작되면 클라이언트의 조준점 아래 공격 게이지에 표시됩니다. 마인크래프트 **비디오 설정 → 공격 표시기 → 조준점**을 선택해야 합니다.
+
+```yaml
+  cooldown: 0.2
+  attack-cooldown-indicator: true
+```
+
+단발과 연발이 같은 주문을 공유해도 AutoFireSpell이 호출한 발사에서는 이 표시가 꺼집니다. 표시 시간은 바닐라 공격 게이지의 시간 계산을 사용하므로 남은 시간과 몇 틱 차이가 날 수 있습니다. 기본 공격 입력은 게이지를 다시 시작할 수 있습니다. 실제 단발 쿨타임은 첫 시전 시점부터 계속 흐릅니다.
 
 ## 발사 성공 확인이 필요한 이유
 
@@ -124,11 +145,11 @@ Beta 18은 기존 주문을 정리하고 외부 클래스 로더 목록을 비�
 
 ## Buff 총기에 조준 추가
 
-[조준과 기존 Buff 연동](KO-Aiming#기존-buff-총기와-반동-연동), [파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml)를 참고하세요. 새 조작에서는 조준을 좌클릭에 배정하고 연사는 AutoFireSpell의 use-item으로 등록하며 기존 발사 성공 경로 전체를 보존하세요. 이벤트가 없는 재장전에는 StopAimSpell·StopAutoFireSpell을 추가하며 PassiveSpell 발사를 Beam 직접 호출로 대체하지 않습니다.
+[조준과 기존 Buff 연동](KO-Aiming#기존-buff-총기와-반동-연동), [파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-paimon.yml)를 참고하세요. 새 조작에서는 조준을 좌클릭에 배정하고 연사는 AutoFireSpell의 use-item으로 등록하며 기존 발사 성공 경로 전체를 보존하세요. 이벤트가 없는 재장전에는 StopAimSpell·StopAutoFireSpell을 추가하며 PassiveSpell 발사를 Beam 직접 호출로 대체하지 않습니다.
 
 ## 우클릭 연사 연동
 
-선택 AutoFireSpell은 우클릭 입력과 발사 처리 주문의 호출 주기만 관리합니다. 탄약·발사체·데미지·재장전은 기존 MagicSpells 주문에 남깁니다. [전체 입력 설정](KO-Aiming#우클릭-자동-사격)과 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)를 참고하세요. 새 조작에서는 좌클릭을 조준에 배정하고 기존 Buff의 마우스 바인딩을 제거합니다. PassiveSpell의 성공 처리 전체를 일반 동기 발사 진입점으로 분리하여 호출하며 두 연사 루프를 동시에 실행하지 마세요. 이벤트 없는 재장전에는 StopAutoFireSpell을 맨 앞에 추가합니다.
+선택 AutoFireSpell은 우클릭 입력과 발사 처리 주문의 호출 주기만 관리합니다. 탄약·발사체·데미지·재장전은 기존 MagicSpells 주문에 남깁니다. [전체 입력 설정](KO-Aiming#우클릭-자동-사격)과 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/right-click-paimon.yml)를 참고하세요. 새 조작에서는 좌클릭을 조준에 배정하고 기존 Buff의 마우스 바인딩을 제거합니다. PassiveSpell의 성공 처리 전체를 일반 동기 발사 진입점으로 분리하여 호출하며 두 연사 루프를 동시에 실행하지 마세요. 이벤트 없는 재장전에는 StopAutoFireSpell을 맨 앞에 추가합니다.
 
 ## 단발 클릭 간격
 

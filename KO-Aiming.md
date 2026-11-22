@@ -2,7 +2,9 @@
 
 [English](EN-Aiming) · [문서 안내](KO-Home)
 
-**Paper 1.21.11 / 공식 MagicSpells 4.0-Beta-18**용 `dev.magicrecoil.spells.AimSpell`, `dev.magicrecoil.spells.StopAimSpell`을 추가합니다. 조준은 선택 기능입니다. AimSpell을 사용하지 않으면 기존 발사, 명령어, 반동 설정, 성공 검증은 기존 동작을 유지합니다. 새 런타임 의존성은 없습니다. 현재 권장 조작은 우클릭 연사·좌클릭 조준이며 이전 바인딩도 사용할 수 있습니다.
+**Paper 1.21.4 이상 / 호환되는 MagicSpells 4.0-Beta-17 이상**용 `dev.magicrecoil.spells.AimSpell`, `dev.magicrecoil.spells.StopAimSpell`을 추가합니다. 조준은 선택 기능입니다. AimSpell을 사용하지 않으면 기존 발사, 명령어, 반동 설정, 성공 검증은 기존 동작을 유지합니다. 새 런타임 의존성은 없습니다. 현재 권장 조작은 우클릭 연사·좌클릭 조준이며 이전 바인딩도 사용할 수 있습니다.
+
+서버별 지원과 기능 조건은 [버전 호환 안내](KO-Compatibility)를 확인하세요. 기본 BUFFERED_CLICK과 Slowness 줌은 USE_EFFECTS 없이 동작하며, 선택적 NATIVE_USE는 해당 Paper API가 있을 때만 활성화됩니다.
 
 <!-- toc:start -->
 ## 목차
@@ -33,7 +35,7 @@
 
 ## 바인딩과 전체 설정
 
-[파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml)를 참고하세요. 기존 magic item `파이먼`과 RecoilSpell `Weapon_파이먼_반동`이 있어야 합니다. 일반 아이템으로 시험하려면:
+[파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-paimon.yml)를 참고하세요. 기존 magic item `파이먼`과 RecoilSpell `Weapon_파이먼_반동`이 있어야 합니다. 일반 아이템으로 시험하려면:
 
 ```yaml
 Gun_Aim:
@@ -87,7 +89,7 @@ Paper `addTransientModifier`로 `magicrecoil:aim_speed`, 값 `배율 - 1`, 연�
 
 ## 기존 Buff 총기와 반동 연동
 
-기존 `Weapon_파이먼_Buff → Weapon_파이먼_Left_Ticks → Weapon_파이먼_Beam → Weapon_파이먼_반동` 흐름을 유지하세요. `Paimon` 탄약 차감, 재장전 modifiers, 효과, 성공 분기를 보존합니다. 새 조작에서는 기존 발사 Buff의 마우스 바인딩을 제거하고 AutoFireSpell의 `use-item`을 등록하며 조준은 좌클릭에 배정합니다. 기존 Buff 정의는 보존하되 두 발사 루프를 동시에 실행하면 안 됩니다. [우클릭 파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)를 참고하세요. 이전 우클릭 조준 예제는 [aim-paimon-legacy.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon-legacy.yml)에 보존했습니다. 조준을 끄려면 `enabled: false` 후 `/ms reload`, 자동 발사를 끄려면 AutoFireSpell을 제거하거나 비활성화한 뒤 이전 바인딩을 복구합니다.
+기존 `Weapon_파이먼_Buff → Weapon_파이먼_Left_Ticks → Weapon_파이먼_Beam → Weapon_파이먼_반동` 흐름을 유지하세요. `Paimon` 탄약 차감, 재장전 modifiers, 효과, 성공 분기를 보존합니다. 새 조작에서는 기존 발사 Buff의 마우스 바인딩을 제거하고 AutoFireSpell의 `use-item`을 등록하며 조준은 좌클릭에 배정합니다. 기존 Buff 정의는 보존하되 두 발사 루프를 동시에 실행하면 안 됩니다. [우클릭 파이먼 병합 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/right-click-paimon.yml)를 참고하세요. 이전 우클릭 조준 예제는 [aim-paimon-legacy.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-paimon-legacy.yml)에 보존했습니다. 조준을 끄려면 `enabled: false` 후 `/ms reload`, 자동 발사를 끄려면 AutoFireSpell을 제거하거나 비활성화한 뒤 이전 바인딩을 복구합니다.
 
 `recoil-spells`에 나열한 반동 주문에만 배율을 적용합니다. 패턴 샘플링, `vertical`, `horizontal`, `growth`, 난수 순서, 초기화 시간, steps, `require-success-of` 순서는 유지합니다. 한 발의 완성된 회전량 양 축에 배율을 곱한 뒤 기존 버퍼에 넣습니다. 패턴 진행과 누적 상승량 상한 계산은 원래 패턴을 기준으로 하므로 `0.5` 조준을 유지하면 총 상승량도 절반입니다. 연사 도중 토글해도 패턴 단계는 유지합니다. 이미 큐에 들어간 반동은 발사 당시 배율을 유지하며 auto-return은 실제 전달한 회전량을 사용합니다. 공유 RecoilSettings나 BeamSpell 값을 변경하지 않습니다.
 
@@ -140,4 +142,4 @@ BeamSpell의 비공개 ConfigData spread는 총기 작성자가 동적으로 구
 
 ## 검증
 
-[ADS 검증 결과](KO-Testing#ads-확장-검증)와 [실제 서버 테스트 구성](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#ads-integration-fixture)을 참고하세요. 단위 테스트, 실제 Paper에 합성 프로토콜 입력을 보낸 검사, 사람이 마우스·화면으로 확인하는 검사, 운영 총기 검증을 구분하여 보고합니다.
+[ADS 검증 결과](KO-Testing#ads-확장-검증)와 [실제 서버 테스트 구성](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#ads-integration-fixture)을 참고하세요. 단위 테스트, 실제 Paper에 합성 프로토콜 입력을 보낸 검사, 사람이 마우스·화면으로 확인하는 검사, 운영 총기 검증을 구분하여 보고합니다.

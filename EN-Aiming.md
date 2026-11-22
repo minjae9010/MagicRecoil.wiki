@@ -2,7 +2,9 @@
 
 [한국어](KO-Aiming) · [Documentation](EN-Home)
 
-MagicRecoil adds `dev.magicrecoil.spells.AimSpell` and `dev.magicrecoil.spells.StopAimSpell` for **Paper 1.21.11 / official MagicSpells 4.0-Beta-18**. ADS is optional; existing firing, commands, recoil settings and success gates retain their behavior when no AimSpell is cast. There is no new runtime dependency. The current control layout is right-click firing and left-click ADS; legacy bindings remain available.
+MagicRecoil adds `dev.magicrecoil.spells.AimSpell` and `dev.magicrecoil.spells.StopAimSpell` for **Paper 1.21.4+ / compatible MagicSpells 4.0-Beta-17+**. ADS is optional; existing firing, commands, recoil settings and success gates retain their behavior when no AimSpell is cast. There is no new runtime dependency. The current control layout is right-click firing and left-click ADS; legacy bindings remain available.
+
+Version support and feature availability are in [Version compatibility](EN-Compatibility). The default BUFFERED_CLICK and Slowness scope work without USE_EFFECTS; optional NATIVE_USE is enabled only when that Paper API exists.
 
 <!-- toc:start -->
 ## On this page
@@ -33,7 +35,7 @@ MagicRecoil adds `dev.magicrecoil.spells.AimSpell` and `dev.magicrecoil.spells.S
 
 ## Binding and configuration
 
-Use the [Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml). MagicSpells must already know the magic item `파이먼` and the existing `Weapon_파이먼_반동` RecoilSpell. For a plain test item:
+Use the [Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-paimon.yml). MagicSpells must already know the magic item `파이먼` and the existing `Weapon_파이먼_반동` RecoilSpell. For a plain test item:
 
 ```yaml
 Gun_Aim:
@@ -87,7 +89,7 @@ Death, logout, item drop, teleport, world change, MagicSpells reload/disable, Ai
 
 ## Recoil and existing Buff guns
 
-The full existing chain remains `Weapon_파이먼_Buff → Weapon_파이먼_Left_Ticks → Weapon_파이먼_Beam → Weapon_파이먼_반동`. Keep ammunition variable `Paimon`, reload modifiers, sounds, particles and the successful-fire branch. For the new controls, remove the old firing Buff mouse bindings, register AutoFireSpell with `use-item`, and bind ADS to left click. Keep legacy Buff definitions available but do not run both fire loops simultaneously. See [the right-click Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml). The previous right-click ADS example is preserved in [aim-paimon-legacy.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon-legacy.yml). Disable ADS with `enabled: false` and `/ms reload`; remove/disable AutoFireSpell to restore the old controls.
+The full existing chain remains `Weapon_파이먼_Buff → Weapon_파이먼_Left_Ticks → Weapon_파이먼_Beam → Weapon_파이먼_반동`. Keep ammunition variable `Paimon`, reload modifiers, sounds, particles and the successful-fire branch. For the new controls, remove the old firing Buff mouse bindings, register AutoFireSpell with `use-item`, and bind ADS to left click. Keep legacy Buff definitions available but do not run both fire loops simultaneously. See [the right-click Paimon merge fragment](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/right-click-paimon.yml). The previous right-click ADS example is preserved in [aim-paimon-legacy.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-paimon-legacy.yml). Disable ADS with `enabled: false` and `/ms reload`; remove/disable AutoFireSpell to restore the old controls.
 
 Only names listed in `recoil-spells` receive reduction. Pattern sampling, `vertical`, `horizontal`, `growth`, random sequence, reset timing, steps and `require-success-of` remain in their original order. Each completed shot impulse is multiplied on both axes before it enters the existing smoothing buffer. Pattern progress and rise-cap accounting use the original unscaled pattern: sustained `0.5` ADS halves the total rise too. Changing ADS mid-burst keeps its phase. Previously queued impulses retain the multiplier used when fired; auto-return accounts for actual delivered rotation. No shared RecoilSettings or BeamSpell values are mutated.
 
@@ -128,7 +130,7 @@ The addon refreshes a ten-tick Slowness lease while ADS is active. Ending ADS re
 
 ## Optional FOV zoom
 
-Enable `zoom.enabled: true`, `zoom.mode: FOV_EFFECT` and a `zoom.fov-factor` only if this client-dependent effect is desired. The Paper 1.21.11 adapter copies the current real player abilities and changes only the outgoing walking-speed field used by the vanilla FOV formula. It never sets server walk speed, changes the attribute base, applies Slowness or modifies potion effects. Flight/creative flags are copied. Scoped packets are refreshed each active tick; unscoping restores current real abilities, including changes by other plugins.
+Enable `zoom.enabled: true`, `zoom.mode: FOV_EFFECT` and a `zoom.fov-factor` only if this client-dependent effect is desired. The capability-selected Paper adapter copies the current real player abilities and changes only the outgoing walking-speed field used by the vanilla FOV formula. It never sets server walk speed, changes the attribute base, applies Slowness or modifies potion effects. Flight/creative flags are copied. Scoped packets are refreshed each active tick; unscoping restores current real abilities, including changes by other plugins.
 
 At client FOV Effects **100%**, the grounded movement part of the vanilla formula is `(movementAttribute / packetWalkingSpeed + 1) / 2`. The adapter derives a positive finite packet field from the requested factor and current movement attribute. At **0%** this FOV effect is invisible. Flying, sprinting, client mods and other FOV influences change the final view. This is not the native spyglass effect, a spyglass overlay, or guaranteed optical 2x magnification. No ProtocolLib dependency is added. Other plugins sending abilities packets may compete with the effect; client rendering/anti-cheat acceptance still requires game testing.
 
@@ -140,4 +142,4 @@ BeamSpell's private ConfigData spread can be configured dynamically by weapon au
 
 ## Verification
 
-See [ADS test evidence](EN-Testing#ads-extension-verification) and the [runtime fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#ads-integration-fixture). Unit tests, protocol-driven checks on real Paper, human mouse/rendering checks and production gun acceptance are reported separately.
+See [ADS test evidence](EN-Testing#ads-extension-verification) and the [runtime fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#ads-integration-fixture). Unit tests, protocol-driven checks on real Paper, human mouse/rendering checks and production gun acceptance are reported separately.

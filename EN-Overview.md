@@ -2,7 +2,7 @@
 
 [English](EN-Overview) · [한국어](KO-Overview) · [Documentation](EN-Home) · [한국어 문서](KO-Home) · [Wiki](https://github.com/minjae9010/MagicRecoil/wiki)
 
-**Relative camera recoil for existing MagicSpells guns on Paper 1.21.11.**
+**Camera recoil for existing MagicSpells guns on Paper 1.21.4 and newer.**
 
 MagicRecoil adds a custom `RecoilSpell`. Keep your projectile, ammunition, damage, reload, sound, and firing logic; replace the recoil spell. Each shot adds small relative yaw/pitch impulses over server ticks. Players can compensate with normal mouse movement, and the default configuration never returns them to a saved camera angle.
 
@@ -10,11 +10,12 @@ MagicRecoil adds a custom `RecoilSpell`. Keep your projectile, ammunition, damag
 
 Start with **[Getting started](EN-Getting-Started)**. For missing yaw, open **[Troubleshooting](EN-Troubleshooting)**; use the **[documentation map](EN-Home)** or **[Wiki](https://github.com/minjae9010/MagicRecoil/wiki)** to browse all topics.
 
-Current release: **[v0.2.0-alpha.1](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.2.0-alpha.1)** — right-click automatic fire and left-click zoom, with the original gun item and firing logic retained.
+This release adds movement recoil scaling, a horizontal recoil pattern and a single-shot cooldown indicator. [v0.3.0-alpha.3](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.3.0-alpha.3)
 
 <!-- toc:start -->
 ## On this page
 
+- [Headshots, directions, distance damage and hit spells](#headshots-directions-distance-damage-and-hit-spells)
 - [Right-click fire and left-click zoom](#right-click-fire-and-left-click-zoom)
 - [Recoil demo](#recoil-demo)
 - [Requirements](#requirements)
@@ -30,6 +31,29 @@ Current release: **[v0.2.0-alpha.1](https://github.com/minjae9010/MagicRecoil/re
 - [Optional aiming](#optional-aiming)
 <!-- toc:end -->
 
+## Headshots, directions, distance damage and hit spells
+
+`dev.magicrecoil.spells.HitSpell` supports instant ray shots and direct callbacks from existing `ParticleProjectileSpell` guns. Configure head/body multipliers, the six incoming directions relative to the victim, and a linearly interpolated distance curve. Common, head/body and directional subspells run on valid impacts.
+
+```yaml
+MyGun_Hit:
+  spell-class: dev.magicrecoil.spells.HitSpell
+  helper-spell: true
+  can-target: [players, nonplayers]
+  damage: 6
+  headshot-multiplier: 2
+  direction-multipliers: {back: 1.5}
+  distance-damage:
+    - {distance: 0, multiplier: 1}
+    - {distance: 50, multiplier: 0.5}
+  # Define this effect spell separately, then uncomment:
+  # spell-on-headshot: MyGun_HeadshotEffect
+```
+
+For an existing particle projectile, set `spell-on-hit-entity: "MyGun_Hit(targeting=entity_from_location)"`. For instant shots, call `"MyGun_Hit(targeting=none)"` before recoil. Swimming/gliding players include their eye height in the head region; lower body hits remain bodyshots. Replace the prior damage callback to avoid double damage and keep recoil attached to successful firing. [Full guide](EN-Hit-Detection) · [complete YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/hit-integration.yml).
+
+Validation: **216 automated tests** and all **92 two-player PvP/pose cases passed**, including the four formerly failing swimming/gliding eye-height shots. Targets were real connected Player entities driven by headless clients; rendered models, human input, moving targets, latency and protection-plugin combinations remain acceptance checks. Full build/API checks and normal hit/aim/reload regressions are in [Testing](EN-Testing).
+
 ## Right-click fire and left-click zoom
 
 | Input | Behavior |
@@ -39,15 +63,15 @@ Current release: **[v0.2.0-alpha.1](https://github.com/minjae9010/MagicRecoil/re
 | Left click | Toggle Slowness-based zoom; movement slows while scoped and recoil stays at multiplier 1.0 |
 | Reload, swap, death or logout | Stop firing and clear scope through the configured hooks |
 
-Merge [right-click-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml) and [aim-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml) into the existing gun configuration. Keep the current magic item, ammunition variables, reload conditions, projectile, sound and recoil spells. Remove the old firing Buff's mouse bindings so only one firing loop runs. Direct/eventless reload chains must call StopAutoFireSpell first. [Full settings and integration](EN-Aiming) explain the options and legacy controls.
+Merge [right-click-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/right-click-paimon.yml) and [aim-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-paimon.yml) into the existing gun configuration. Keep the current magic item, ammunition variables, reload conditions, projectile, sound and recoil spells. Remove the old firing Buff's mouse bindings so only one firing loop runs. Direct/eventless reload chains must call StopAutoFireSpell first. [Full settings and integration](EN-Aiming) explain the options and legacy controls.
 
-No client mod or ProtocolLib is required. The item is not converted to a spyglass or prepared with use components in BUFFERED_CLICK mode. Zoom depends on the client's FOV Effects setting; 0% disables visible magnification. Its rendered strength and the complete production gun still require in-game acceptance. The release passes 115 automated tests and real Paper input, ammo/recoil, potion-restoration and restart checks; see [test evidence](EN-Testing#crackshot-controls-verification).
+No client mod or ProtocolLib is required. The item is not converted to a spyglass or prepared with use components in BUFFERED_CLICK mode. Zoom depends on the client's FOV Effects setting; 0% disables visible magnification. Its rendered strength and the complete production gun still require in-game acceptance. The current release passes 216 automated tests; the retained firing/scope features also have earlier real Paper input, ammo/recoil, potion-restoration and restart evidence; see [test evidence](EN-Testing#crackshot-controls-verification).
 
 ## Recoil demo
 
-![MagicRecoil: an uncompensated 18-shot burst in Minecraft](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.2.0-alpha.1/docs/media/recoil-demo.gif)
+![MagicRecoil: an uncompensated 18-shot burst in Minecraft](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.3.0-alpha.3/docs/media/recoil-demo.gif)
 
-Actual Minecraft 1.21.11 frames captured through MCP on a local Paper server: 18 shots, three ticks apart, `auto-return: false`, and no mouse compensation. The crossbow is a visual prop; MagicSpells triggers the shots. The capture runs at approximately **5 FPS**, so use it to see recoil accumulation and the final aim, not to judge live smoothness. See the [recording details](EN-Testing#recorded-recoil-demo) and [reproducible test fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#visual-burst-fixture).
+Actual Minecraft 1.21.11 frames captured through MCP on a local Paper server: 18 shots, three ticks apart, `auto-return: false`, and no mouse compensation. The crossbow is a visual prop; MagicSpells triggers the shots. The capture runs at approximately **5 FPS**, so use it to see recoil accumulation and the final aim, not to judge live smoothness. See the [recording details](EN-Testing#recorded-recoil-demo) and [reproducible test fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#visual-burst-fixture).
 
 > This GIF records the **legacy 0.1.0-alpha.1 pattern**. Current valorant uses signed offsets around center and a cumulative rise cap, so its results differ.
 
@@ -55,20 +79,20 @@ Actual Minecraft 1.21.11 frames captured through MCP on a local Paper server: 18
 
 | Component | Supported target |
 | --- | --- |
-| Server | Paper **1.21.11**, tested on build **132** |
-| Java | **21** for both build and server |
-| MagicSpells | Official **4.0-Beta-18** release |
+| Server | Paper **1.21.4+**, with a compatible native rotation API |
+| Java | **21+**; use the Java version required by your server (26.x requires Java 25) |
+| MagicSpells | **4.0-Beta-17+**, including later beta, RC, and stable releases with compatible APIs |
 | Build | Gradle **9.3.0**, wrapper included |
 | ProtocolLib | Not required |
-| Client | Vanilla Java 1.21.11; no client mod required for basic recoil |
+| Client | Vanilla Java matching the server; no client mod required for basic recoil |
 
-The supplied `ms-MagicSpells-4.0-Beta-18.jar` filename alone does not establish binary identity: this project compiles against the checksum-pinned official release. That release includes its own shaded EffectLib. MagicRecoil has no separate EffectLib dependency; keep the dependencies required by your existing MagicSpells distribution. A separately supplied `ms-EffectLib-9.0.jar` was not available for testing.
+This project compiles against the checksum-pinned official MagicSpells Beta 17 API and checks the required API contracts at startup. A renamed JAR does not establish binary compatibility. That release includes its own shaded EffectLib. MagicRecoil has no separate EffectLib dependency; keep the dependencies required by your existing MagicSpells distribution. A separately supplied `ms-EffectLib-9.0.jar` was not available for testing.
 
-Other Minecraft versions, Folia, protocol translators, and modified MagicSpells builds are not validated. The plugin rejects server versions other than 1.21.11 and MagicSpells versions other than 4.0-Beta-18. The isolated rotation adapter makes a future 26.3 port possible; **26.3 support is not included**.
+Version equality locks have been removed. Newer releases are accepted when the required APIs remain compatible; incompatible APIs fail at startup with a diagnostic. The adapter automatically selects relative rotation where available and absolute rotation on older protocols. Absolute packets can overwrite mouse changes during network transit. Folia is unsupported; protocol translators and modified distributions need separate validation. See [Version compatibility](EN-Compatibility) for the support policy and verification matrix.
 
 ## Install
 
-1. Download `MagicRecoil-0.2.0-alpha.1.jar` from [Releases](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.2.0-alpha.1), or build it below.
+1. Build the current `MagicRecoil-0.3.0-alpha.3.jar` below, or select a release with the required compatibility from [Releases](https://github.com/minjae9010/MagicRecoil/releases).
 2. Stop the server. Put the JAR in `plugins/` alongside MagicSpells. Do not place another copy inside `plugins/MagicSpells/`.
 3. Put the following spell in `plugins/MagicSpells/spells-recoil.yml`:
 
@@ -78,7 +102,7 @@ Other Minecraft versions, Folia, protocol translators, and modified MagicSpells 
      recoil: 2.5
    ```
 
-4. Start the server. Check for `Enabled relative rotation` and no missing/malformed spell classes.
+4. Start the server. Check for `Enabled rotation:` and no missing/malformed spell classes.
 5. From the console, try `ms cast as PlayerName MyGun_Recoil`. With appropriate MagicSpells permissions/spell ownership, players can use `/ms cast MyGun_Recoil`.
 6. For a real gun, follow [Integration](EN-Integration) to gate recoil on successful shots and stop pending recoil on reload.
 
@@ -148,7 +172,7 @@ See **[Recoil logic](EN-Recoil-Logic)** for coefficient/noise/bias/limit order, 
 
 ## Features
 
-- Per-player burst growth and four patterns: `valorant`, `vertical`, `random`, `custom`.
+- Per-player burst growth and five patterns: `valorant`, `vertical`, `horizontal`, `random`, `custom`.
 - Numbers-only presets for AR, SMG, LMG, SR, DMR, SG, pistols, or any custom weapon. Categories are not encoded in Java.
 - Explicit custom pattern `loop`, `hold`, or `stop` behavior.
 - Relative rotation-only packets: no coordinate update, velocity reset, or teleport-confirmation cycle.
@@ -166,8 +190,8 @@ See the [full configuration reference](EN-Configuration) for units, ranges, form
 | [Getting started](EN-Getting-Started) | Installation, minimal spell, first console check |
 | [Recoil logic](EN-Recoil-Logic) | Axis formulas, patterns, splitting, overlap and resets |
 | [Troubleshooting](EN-Troubleshooting) | Missing yaw, integration failures, strength and spread |
-| [recoil-examples.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/recoil-examples.yml) | Minimal example, seven weapon presets, custom pattern, stop spell |
-| [weapon-integration.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/weapon-integration.yml) | Replacement for `Weapon_AR_Recoil` only |
+| [recoil-examples.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/recoil-examples.yml) | Minimal example, seven weapon presets, custom pattern, stop spell |
+| [weapon-integration.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/weapon-integration.yml) | Replacement for `Weapon_AR_Recoil` only |
 | [Integration guide](EN-Integration) | Success gating, reload hooks, weapon migration, troubleshooting |
 
 The integration example uses generic English identifiers such as `Weapon_AR_Recoil` and `Weapon_AR_Projectile`; adapt every reference to your existing gun. It is a replacement fragment, not a verified edit of the complete weapon file. Existing projectile, ammunition, damage, reload, effects, and ON/OFF logic must be preserved and tested against the original.
@@ -184,7 +208,7 @@ There is no global recoil `config.yml`: each MagicSpells spell owns its settings
 
 ## Build from source
 
-Install a JDK 21 and set `JAVA_HOME` to it. The first build needs internet access for Gradle, Paper's development bundle, the pinned MagicSpells release, and test dependencies.
+Install a JDK 21 and set `JAVA_HOME` to it. The first build needs internet access for Gradle, the Paper API, the pinned MagicSpells release, and test dependencies.
 
 ```sh
 # Linux / macOS
@@ -196,7 +220,7 @@ Install a JDK 21 and set `JAVA_HOME` to it. The first build needs internet acces
 .\gradlew.bat clean build
 ```
 
-Output: `build/libs/MagicRecoil-0.2.0-alpha.1.jar`. The `-sources.jar` is source code, not a server plugin. The plugin JAR does not bundle Paper, Minecraft, MagicSpells, ProtocolLib, or EffectLib. It declares Mojang mappings for Paper's runtime. `reobfJar` is not needed for this target.
+Output: `build/libs/MagicRecoil-0.3.0-alpha.3.jar`. The `-sources.jar` is source code, not a server plugin. The plugin JAR does not bundle Paper, Minecraft, MagicSpells, ProtocolLib, or EffectLib. It declares Mojang mappings for Paper's runtime. `reobfJar` is not needed for this target.
 
 `./gradlew test` runs automated tests; the HTML report is `build/reports/tests/test/index.html`. GitHub Actions builds and tests on Linux and Windows and uploads the plugin and source JARs. See [Development](EN-Development).
 
@@ -213,8 +237,8 @@ If this does not feel materially better than RotateSpell in your tests, treat ac
 
 ## License
 
-GPL-3.0-only; see [LICENSE](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/LICENSE). MagicRecoil is independent of MagicSpells, PaperMC, Mojang, Microsoft, and Riot Games. “Valorant” describes the broad rise-then-sway idea, not copied game patterns or an official affiliation.
+GPL-3.0-only; see [LICENSE](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/LICENSE). MagicRecoil is independent of MagicSpells, PaperMC, Mojang, Microsoft, and Riot Games. “Valorant” describes the broad rise-then-sway idea, not copied game patterns or an official affiliation.
 
 ## Optional aiming
 
-[Aiming and firing configuration](EN-Aiming) covers right-click AutoFire, left-click ADS, weapon-scoped recoil reduction and transient speed modifiers. The primary CrackShot-style mode refills a five-tick firing buffer without changing the gun item. Its left-click Slowness scope keeps the configured recoil unchanged and slows movement while scoped. Native-use and timeout input modes and abilities-packet FOV remain optional. Scope visibility depends on client FOV Effects settings; it is not native spyglass magnification. Existing Buff firing stays available. See the [gun-plugin comparison](EN-Input-Comparison) and [Paimon firing example](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml). Exact left-click HOLD and automatic spread overrides remain excluded.
+[Aiming and firing configuration](EN-Aiming) covers right-click AutoFire, left-click ADS, weapon-scoped recoil reduction and transient speed modifiers. The primary CrackShot-style mode refills a five-tick firing buffer without changing the gun item. Its left-click Slowness scope keeps the configured recoil unchanged and slows movement while scoped. Native-use and timeout input modes and abilities-packet FOV remain optional. Scope visibility depends on client FOV Effects settings; it is not native spyglass magnification. Existing Buff firing stays available. See the [gun-plugin comparison](EN-Input-Comparison) and [Paimon firing example](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/right-click-paimon.yml). Exact left-click HOLD and automatic spread overrides remain excluded.

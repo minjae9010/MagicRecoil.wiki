@@ -1,8 +1,8 @@
 # Headshots, hit directions, distance damage, and hit callbacks
 
-[English index](EN-Home) · [한국어](KO-Hit-Detection) · [v0.3.0-alpha.2](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.3.0-alpha.2)
+[English index](EN-Home) · [한국어](KO-Hit-Detection)
 
-`dev.magicrecoil.spells.HitSpell` is an optional attack spell. Existing `RecoilSpell` and `StopRecoilSpell` behavior and configuration remain available. Your gun still handles ammunition, firing conditions, and reloads. Adapt the names in the [complete YAML example](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.2/examples/hit-integration.yml).
+`dev.magicrecoil.spells.HitSpell` is an optional attack spell. Existing `RecoilSpell` and `StopRecoilSpell` behavior and configuration remain available. Your gun still handles ammunition, firing conditions, and reloads. Adapt the names in the [complete YAML example](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/hit-integration.yml).
 
 <!-- toc:start -->
 ## On this page
@@ -37,8 +37,6 @@ MyGun_Hit:
 
 In your successful-fire branch, call `"MyGun_Hit(targeting=none)"`, then recoil consecutively in the same tick. Set recoil's `require-success-of` to `MyGun_Hit`. The ray starts at the caster's current eyes and stops at the nearest solid block or eligible living entity. Fluids, passable blocks, and the caster are excluded. A miss or wall impact still counts as a successfully fired shot and permits recoil. Invalid casters or server state fail the cast.
 
-Use the [single-shot example](EN-Integration#single-shot-click-timing) to test instant ray shots by left-clicking with a stick.
-
 ## Connect an existing particle projectile
 
 Replace the damage callback of your existing `.instant.ParticleProjectileSpell`:
@@ -58,7 +56,7 @@ The callback reconstructs the travel line's entry into the real body box. A radi
 
 ## Connect an existing BeamSpell
 
-Update the class and entity-hit callback on your existing beam.
+Update the class and the entity-hit callback on your existing beam.
 
 ```yaml
 MyGun_Beam:
@@ -66,16 +64,14 @@ MyGun_Beam:
   can-target: [players, nonplayers]
   relative-offset: 0, 1.62, 0
   max-distance: 64
-  hit-radius: 0.5
-  vertical-hit-radius: 0.5
   stop-on-hit-entity: false
   stop-on-hit-ground: true
   spell: "MyGun_Hit(targeting=entity_from_location)"
 ```
 
-The native beam handles trail effects, ground collisions, target conditions, range, and piercing. Point `spell` directly at a synchronous `HitSpell` callback. The callback recovers entry into the target's body box from the sampled beam path. A radius-only collision counts as a bodyshot. Damage falloff uses the straight-line distance from the beam origin to the impact. Set recoil's `require-success-of` to `MyGun_Beam`.
+`BeamHitSpell` extends MagicSpells' native `BeamSpell`, which still runs its effects, ground callback, range, target conditions, and piercing. Point `spell` directly at a synchronous `HitSpell` callback. The callback uses the sampled beam segment to recover entry into the target's body box. A radius-only collision counts as a bodyshot. Damage falloff uses the straight-line distance from the beam's origin to the impact. Set recoil's `require-success-of` to `MyGun_Beam`.
 
-The example's `hit-radius` and `vertical-hit-radius` set the beam's horizontal and vertical collision radii.
+See the [complete Paimon beam configuration](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/spells-paimon-beam.yml).
 
 ## Direction and headshot rules
 
@@ -91,7 +87,7 @@ Vertical directions take precedence. Otherwise, the larger forward/back or left/
 
 The head region starts as the upper `headshot-height` fraction of the current bounding box, 25% by default. Pose changes resize this region. **Swimming/gliding players extend its lower edge down to their actual eyes**, so eye-height impacts count as headshots. For a typical 0.6-high box, this moves the minimum from approximately 0.45 to the eyes at approximately 0.40. A configured region that is already wider stays intact. Boundary checks allow 0.000001 blocks of tolerance for projectile coordinate rounding.
 
-Standing/crouching players and mobs retain their configured upper-box fraction. Only `PLAYER` is enabled by default; add appropriate humanoid entities through `headshot-entities`. An empty list disables headshots. This is an approximation based on server bounding boxes and eye positions. See [PvP and pose results](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.2/docs/en/testing.md#player-pvp-and-swimminggliding-validation).
+Standing/crouching players and mobs retain their configured upper-box fraction. Only `PLAYER` is enabled by default; add appropriate humanoid entities through `headshot-entities`. An empty list disables headshots. This is an approximation based on server bounding boxes and eye positions. See [PvP and pose results](EN-Testing#player-pvp-and-swimminggliding-validation).
 
 ## Damage and option ranges
 
@@ -101,35 +97,37 @@ Requested damage = damage × distance multiplier × direction multiplier × head
 
 Bodyshots use a headshot multiplier of 1. `power-affects-damage: false` also replaces the power term with 1. The distance curve interpolates linearly and clamps outside its endpoints. At 32.5 blocks, the example curve gives 0.75. Increasing curves are supported too. Duplicate, descending, or nonfinite points fail configuration loading.
 
-| Option | Default | Accepted values / meaning |
+| Property | Default | Range and effect |
 | --- | --- | --- |
-| `range` | 64 | 0.1..512 blocks, ray shots only |
-| `damage` | 4 | 0..1,000,000 health points; 2 points = one heart |
-| `power-affects-damage` | true | YAML boolean |
+| `range` | 64 | 0.1..512 blocks. Farthest distance an instant ray searches for a target. Beams and particle projectiles use their own `max-distance`. |
+| `damage` | 4 | 0..1,000,000 health points before multipliers and defenses. Four points equal two hearts. Use 0 for impact effects alone. |
 | `damage-type` | `minecraft:arrow` | Registered Minecraft damage type key, including data packs |
-| `headshot-entities` | `[PLAYER]` | Bukkit entity type names; may be empty |
-| `headshot-height` | 0.25 | 0.01..1, upper bounding-box fraction; swimming/gliding players also include their eye height |
-| `headshot-multiplier` | 2 | 0..100 |
-| `vertical-angle` | 45 | 1..90 degrees |
-| `direction-multipliers` | all 1 | Lowercase direction keys; each 0..100 |
-| `distance-damage` | `[{distance: 0, multiplier: 1}]` | 1..128 points; distance 0..1,000,000, multiplier 0..100 |
+| `power-affects-damage` | `true` | Multiplies damage by the incoming spell power when enabled. Disable to treat the power factor as 1. |
+| `headshot-entities` | `[PLAYER]` | Bukkit entity types eligible for headshots. Use `[PLAYER, ZOMBIE]` for both types or `[]` to classify all hits as bodyshots. |
+| `headshot-height` | 0.25 | 0.01..1. Fraction of the target’s collision box counted from the top. 0.25 means the top quarter. Increase it to extend the head region downward. Swimming and gliding players also include eye height. |
+| `headshot-multiplier` | 2 | 0..100. Applies only to a headshot. At 2, it deals twice the damage of an otherwise identical bodyshot. |
+| `vertical-angle` | 45 | 1..90°. Minimum incoming elevation angle for above/below classification. Raise it to require a steeper approach. |
+| `direction-multipliers` | 1 per direction | 0..100 per direction. One of `front`, `back`, `left`, `right`, `above`, or `below` applies from the victim’s perspective. For example, `back: 1.5` gives 1.5× damage from behind. |
+| `distance-damage` | `[{distance: 0, multiplier: 1}]` | 1..128 points. Each `distance` is measured from the shot origin (0..1,000,000 blocks). Its `multiplier` scales damage there (0..100). List points in increasing distance order. |
+
+With the example above, a headshot from behind at 32.5 blocks and spell power 1 deals `6 × 0.75 × 1.5 × 2 = 13.5` damage before defenses.
 
 Damage passes through `SpellApplyDamageEvent` and Paper's normal damage API. Both receive the configured damage type, and the damage is credited to the caster. Install the data pack before server startup to use a custom key such as `shardra:shoot_dot`. An unregistered key disables the spell and produces a configuration error. Actual health loss can vary with the damage type's tags, armor, effects, shields, and other plugins. Target events, `can-target`, and world PvP restrictions still apply.
 
 ## Cast spells on impact
 
-Add desired subspell references to the HitSpell block. Define those spells separately.
+Add just the lines you need under `HitSpell`. Omitted properties run no follow-up spell. Replace the example names with spells you have defined.
 
 ```yaml
-spell-on-hit: MyGun_HitEffect
-spell-on-headshot: MyGun_HeadshotEffect
-spell-on-bodyshot: MyGun_BodyEffect
-spell-on-front: MyGun_FrontEffect
-spell-on-back: MyGun_BackEffect
-spell-on-left: MyGun_LeftEffect
-spell-on-right: MyGun_RightEffect
-spell-on-above: MyGun_AboveEffect
-spell-on-below: MyGun_BelowEffect
+spell-on-hit: MyGun_HitEffect  # Every valid hit
+spell-on-headshot: MyGun_HeadshotEffect  # Head hits only
+spell-on-bodyshot: MyGun_BodyEffect  # Body hits only
+spell-on-front: MyGun_FrontEffect  # From the victim’s front
+spell-on-back: MyGun_BackEffect  # From behind the victim
+spell-on-left: MyGun_LeftEffect  # From the victim’s left
+spell-on-right: MyGun_RightEffect  # From the victim’s right
+spell-on-above: MyGun_AboveEffect  # From above the victim
+spell-on-below: MyGun_BelowEffect  # From below the victim
 ```
 
 Each impact runs configured hooks once in this order: **common → headshot or bodyshot → selected direction**. Hooks receive the victim, impact location, and original power. Location-targeted effects keep the impact point instead of switching to the victim's feet. MagicSpells removes the location for ordinary entity-targeted subspells. Hit multipliers are not multiplied into callback power again.
@@ -146,4 +144,4 @@ Use `damage: 0` for classification and effects without primary damage. Hooks rep
 
 Apply YAML changes with `/ms reload`; restart after replacing the addon JAR. Reload clears old projectile receipts and subspell references. Existing guns that do not use HitSpell need no changes.
 
-Automated tests cover six directions, rotated victims, head boundaries and pose boxes, curve interpolation, combined multipliers, rejected settings, projectile intersections, immutable launch snapshots, and single-use receipts. See [Testing](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.2/docs/en/testing.md#hit-feature-validation) for full-suite results and runtime evidence.
+Automated tests cover six directions, rotated victims, head boundaries and pose boxes, curve interpolation, combined multipliers, rejected settings, projectile intersections, immutable launch snapshots, and single-use receipts. See [Testing](EN-Testing#hit-feature-validation) for full-suite results and runtime evidence.

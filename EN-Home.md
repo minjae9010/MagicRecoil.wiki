@@ -2,7 +2,7 @@
 
 [Project overview](EN-Overview) · [한국어](KO-Home) · [GitHub Wiki](https://github.com/minjae9010/MagicRecoil/wiki)
 
-For operators connecting recoil to existing guns and developers inspecting the implementation. Choose a task below and follow the relevant reading path.
+For a first installation, follow [Getting started](EN-Getting-Started) to see the camera move in game. To adjust a working spell, [read a spell by example](EN-Configuration#read-a-spell-by-example) and change one value to see what it does.
 
 <!-- toc:start -->
 ## On this page
@@ -27,13 +27,14 @@ A working recoil spell does not establish that ammunition or reload integration 
 | Goal | Guide | What to find |
 | --- | --- | --- |
 | Install and run the addon | [Getting started](EN-Getting-Started) | JAR location, minimal YAML, console checks |
+| Check supported versions | [Version compatibility](EN-Compatibility) | Minimum versions, relative/absolute mode, validation matrix |
 | Enable horizontal recoil | [Recoil logic](EN-Recoil-Logic) | Zero yaw in vertical, random example, first four valorant shots |
-| Look up an option | [Configuration](EN-Configuration) | Defaults, units, valid ranges, operation order |
+| Change kick strength or the gap between bursts | [Recoil properties](EN-Configuration#basic-options) | What changes on screen, defaults and units |
+| Adjust movement speed and kick while aiming | [Aim properties](EN-Configuration#aim-settings) | Affected spells, multipliers and conditions that end aim |
 | Connect an existing gun | [Integration](EN-Integration) | Beam/PP guard names, shot order, reload cancellation |
-| Configure hits and connect projectiles | [Hit settings and particle/beam integration](EN-Hit-Detection) | Headshots, directional and distance multipliers, impact callbacks |
-| Configure single-shot clicks | [Single-shot click timing](EN-Integration#single-shot-click-timing) | Global click cooldown and a test YAML example |
 | Add optional ADS and right-click firing | [Aiming and input](EN-Aiming) | Full settings, Paimon integration, native/repeated input and FOV limits |
 | Compare existing gun controls | [Gun-plugin comparison](EN-Input-Comparison) | CrackShot firing queue, repeated-click timeouts and scope implementations |
+| Add headshots and directional/distance damage | [Hit detection and callbacks](EN-Hit-Detection) | HitSpell, existing-projectile callbacks, follow-up spells |
 | Diagnose a failure | [Troubleshooting](EN-Troubleshooting) | Missing yaw, no recoil, resets, strength and spread |
 | Review evidence and limits | [Testing](EN-Testing) | Automated, running-server, and human acceptance boundaries |
 | Understand packets and state | [Architecture](EN-Architecture) | Relative rotation, class loading, per-player state |

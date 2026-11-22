@@ -6,9 +6,14 @@
 
 자동 계산 검증, 실제 서버 관찰, 사람이 확인해야 할 조작감을 구분합니다. 설치·연결을 마친 뒤 아래 체크리스트로 검수하세요. 문제가 있으면 [증상별 진단](KO-Troubleshooting)으로 이동합니다.
 
+아래 상세 측정은 최초 1.21.11/Beta 18 조사 기록입니다. 현재 최소 지원 버전과 2026-11-15 다중 버전 검증은 [버전 호환 안내](KO-Compatibility)를 확인하세요.
+
 <!-- toc:start -->
 ## 목차
 
+- [v0.3.0-alpha.3 배포 검증](#v030-alpha3-배포-검증)
+- [명중 기능 검증](#명중-기능-검증)
+- [플레이어 PvP와 수영·활강 검증](#플레이어-pvp와-수영활강-검증)
 - [시험 환경](#시험-환경)
 - [자동 검증](#자동-검증)
 - [실제 서버에서 관찰한 결과](#실제-서버에서-관찰한-결과)
@@ -19,6 +24,42 @@
 - [우클릭 연사와 FOV 검증](#우클릭-연사와-fov-검증)
 - [CrackShot 조작 검증](#crackshot-조작-검증)
 <!-- toc:end -->
+
+## v0.3.0-alpha.3 배포 검증
+
+Gradle 자동 테스트 229개가 모두 통과했습니다. Paper 1.21.4 / MagicSpells Beta 17에서 같은 설정으로 측정한 좌우·수직 회전은 정지 시 (1°, -2°), 이동 중 (1.5°, -3°), 조준 이동 중 (0.75°, -1.5°)였습니다. Paper 1.21.11 / Beta 18에서는 명중·빔·조준·리로드 검사를 통과했고, 쿨타임 표시를 켠 주문에서 수동 단발만 게이지 패킷을 보냈습니다. 실제 사용자의 화면 체감은 아래 수동 점검 항목에 포함됩니다.
+
+## 명중 기능 검증
+
+2026-11-16의 v0.3.0-alpha.1 통합 릴리즈는 수영·활강 눈높이 보정과 기존 main의 조준·연사·줌 검증을 포함해 **216개 테스트 전체 통과, 제외·건너뛰기 0개**입니다. Paper 1.21.4 / MagicSpells Beta 17 기준으로 `clean build runtimeProbeJar`를 통과했고, Paper 1.21.11 / Beta 18 및 Java 25의 Paper 1.21.4 / Beta 19 API도 확인했습니다. 앞선 명중·조준 개발본은 182개였으며, 릴리즈에서는 원격 main의 추가 기능과 테스트를 함께 보존했습니다.
+
+격리된 Paper 1.21.11 / MagicSpells Beta 18 / Java 21 서버와 헤드리스 클라이언트로 확인한 항목:
+
+- 머리·후방 명중: 기본 4 × 머리 2 × 후방 1.5 = 피해 12, 공통·머리·후방 콜백 각 1회.
+- 몸통·전방 명중: 피해 4, 공통·몸통·전방 콜백 각 1회.
+- 약 29.7블록 명중의 선형 거리 감소와 실제 대상 체력 비교.
+- 벽과 빗나감에서 데미지·명중 콜백 없음, 기존 반동 패킷은 발당 3개 유지.
+- 파티클 발사 후 사수를 30블록 옆으로 이동시켜도 발사 원점 기준 피해 유지.
+- 필수 콜백 인자를 생략하면 데미지·연계·추가 레이캐스트 없이 종료.
+- `/ms reload` 이후 레이캐스트와 파티클 발사체 모두 같은 데미지와 콜백 횟수 유지.
+- 조준 시 이동속도 0.065와 반동 0.5배 적용, 토글 해제·명시적 중지·리로드 시 속도 복원. 다른 플러그인의 속도 배율도 보존.
+
+재현 방법은 [런타임 테스트 안내](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#hit-detection-smoke-test)에 있습니다. 모델별 머리 영역, 실제 PvP 플러그인·방패·방어구·지연·안티치트 조합의 검수는 별도로 필요합니다.
+
+## 플레이어 PvP와 수영·활강 검증
+
+2026-11-16, Paper 1.21.11 / MagicSpells Beta 18 / Java 21에서 **서로 연결된 Player 두 명**으로 92개 런타임 사례를 검사했습니다. 헤드리스 프로토콜 클라이언트이며 실제 사람이 조작하거나 모델을 렌더링한 시험은 아닙니다. 수영은 물속에서, 활강은 겉날개를 착용한 공중에서 시작하고, 서버의 `isSwimming` / `isGliding`·자세·충돌 상자를 매번 확인했습니다. `setPose`로 고정하지 않았습니다. 대상은 중력 없이 정지하며 yaw 0°/90°, pitch 0°입니다. 회복을 끄고, PvP 피해 이벤트와 실제 체력, 각 후속 스펠 횟수를 함께 기록했습니다.
+
+| 검사 | 결과 |
+| --- | --- |
+| 서기·수영·활강 × 상단/몸통 × 6방향 × 레이/파티클 발사체 | 72/72 통과 |
+| 시선을 90° 돌린 상태의 앞·뒤·좌·우 | 12/12 통과 |
+| 월드 PvP 비활성화 시 피해·후속 스펠 차단 | 2/2 통과 |
+| 눈높이 조준을 헤드샷으로 기대하는 독립 검사 | 6/6 통과, 이전에 실패했던 수영·활강 4개 포함 |
+
+**보정 후 92개 모두 통과**했습니다. [보정 전 결과](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/docs/media/pvp-hit-results-before-eye-fix.json)는 88개 통과·4개 실패였습니다. 수영·활강의 충돌 상자 높이는 약 0.6, 눈높이는 약 0.4인데 기존 머리 영역은 약 0.45부터 시작해 눈높이가 몸통으로 분류됐습니다. 이제 두 자세의 플레이어 머리 하한을 실제 눈높이까지 확장합니다. 레이·파티클 모두 눈높이에서 머리 콜백과 기대 피해 4를 적용하고, 아래쪽 몸통은 피해 2를 유지합니다. 6방향과 90° 회전 판정, PvP 비활성화 차단도 그대로 통과했습니다. 테스트의 기대 피해와 콜백 조건은 변경하지 않았습니다.
+
+[보정 후 사례별 결과 JSON](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/docs/media/pvp-hit-results.json)과 [재현 도구](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#player-pvp-and-swimminggliding-test)를 참고하세요. 이 통합 검사는 Gradle의 216개 자동 테스트와 별도이며 이번 실행은 종료 코드 0으로 완료했습니다. 기대치를 충족하지 못하면 종료 코드 1을 반환합니다. 이동 중 보간·다양한 활강 pitch·지연·운영 서버 보호 플러그인 조합은 이 시험 범위에 포함되지 않습니다.
 
 ## 시험 환경
 
@@ -32,7 +73,7 @@
 
 ## 자동 검증
 
-실제 Paper/MagicSpells 의존성을 사용한 `./gradlew clean build runtimeProbeJar`가 성공하고 **53개 자동 테스트**가 통과했습니다.
+실제 Paper/MagicSpells 의존성을 사용한 `./gradlew clean build runtimeProbeJar`가 성공하고 **216개 자동 테스트**가 통과했습니다.
 
 - 숫자·타입·범위 검사 및 배포 예시 YAML 전체 파싱.
 - 첫 발 상승, 연사 증가, 벡터 제한, 좌우 패턴, 무작위 범위, custom의 loop/hold/stop.
@@ -71,15 +112,15 @@
 
 발사체 시험은 `check-plugins: true`와 별도 진단 플러그인으로 첫 이동 속도를 확인합니다. 제공된 시험 주문의 방향을 확인한 것이며 원본 총기에 저장된 다른 위치·방향 데이터를 대신 검증하지는 않습니다.
 
-재현용 설정, 버전을 고정한 Node 클라이언트, 선택적 진단 JAR은 [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md)에 있습니다. ProtocolLib은 비교 시험용이며 애드온 실행 의존성이 아닙니다.
+재현용 설정, 버전을 고정한 Node 클라이언트, 선택적 진단 JAR은 [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md)에 있습니다. ProtocolLib은 비교 시험용이며 애드온 실행 의존성이 아닙니다.
 
 ## 반동 시연 녹화
 
-![18발 연사 반동 실제 테스트](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.2.0-alpha.1/docs/media/recoil-demo.gif)
+![18발 연사 반동 실제 테스트](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.3.0-alpha.3/docs/media/recoil-demo.gif)
 
 이 절의 GIF와 수치는 **0.1.0-alpha.1 당시의 기록**이며 현재 내장 패턴의 기준값이 아닙니다.
 
-2026-11-14에 [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/spells-demo.yml)과 위의 Paper/MagicSpells/애드온 버전으로 촬영했습니다. Mineflayer MCP가 `ms cast as RecoilCamera Demo_Burst`를 실행했으며 마우스 입력은 없었습니다. 발사체는 `targeting=none`으로 매 발 현재 시전자 방향을 읽은 뒤 새 반동을 적용합니다. 손에 든 석궁은 표시용이며 이 구성에는 마우스 발사 연결, 탄약, 데미지 처리가 없습니다.
+2026-11-14에 [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/spells-demo.yml)과 위의 Paper/MagicSpells/애드온 버전으로 촬영했습니다. Mineflayer MCP가 `ms cast as RecoilCamera Demo_Burst`를 실행했으며 마우스 입력은 없었습니다. 발사체는 `targeting=none`으로 매 발 현재 시전자 방향을 읽은 뒤 새 반동을 적용합니다. 손에 든 석궁은 표시용이며 이 구성에는 마우스 발사 연결, 탄약, 데미지 처리가 없습니다.
 
 | 측정 항목 | 전 → 후 |
 | --- | --- |
@@ -96,7 +137,7 @@
 
 원본은 약 12.1초 동안 61프레임으로, 캡처 속도는 **약 5 FPS**입니다. GIF는 원래 시간 간격을 유지한 7초 구간을 사용하며 게임 화면을 960×540으로 축소하고 위에 64픽셀 설명 띠를 추가했습니다. 반복 경계에서 처음 표적으로 돌아가는 것은 GIF의 재시작입니다. 게임 화면을 합성하거나 중간 움직임을 생성하지 않았습니다. 이 프레임률로 실시간 부드러움이나 실제 마우스 조작감을 판정할 수는 없습니다.
 
-해시는 [촬영 메타데이터](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/docs/media/recoil-demo.json), 재현 방법은 [테스트 안내](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#visual-burst-fixture)에 있습니다. 촬영 도구 없이 일반 1.21.11 클라이언트에서도 같은 주문을 실행할 수 있습니다.
+해시는 [촬영 메타데이터](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/docs/media/recoil-demo.json), 재현 방법은 [테스트 안내](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#visual-burst-fixture)에 있습니다. 촬영 도구 없이 일반 1.21.11 클라이언트에서도 같은 주문을 실행할 수 있습니다.
 
 한국어 재현 순서:
 
@@ -125,7 +166,7 @@
 - RotateSpell 대비 실제 체감 우위, VALORANT와 같은 렌더링.
 - 실제 마우스의 편안함, 높은 지연에서 동기화, 안티치트 호환, 실서버 동접 한계.
 - 첨부되지 않은 원본 실서버 총기와 탄약·재장전 조건, 별도 ms-*.jar 바이너리.
-- Minecraft 26.3, Folia, 다른 MagicSpells 버전.
+- Minecraft 26.3, Folia 및 [버전 호환 안내](KO-Compatibility)에 검증 결과가 없는 조합.
 
 바닐라에서 원하는 감각을 얻지 못하면 클라이언트 모드의 프레임 단위 상대 반동을 다음 대안으로 검토해야 합니다. 이 알파 버전을 조작감 검수까지 완료한 제품으로 설명해서는 안 됩니다.
 
@@ -144,7 +185,7 @@
 - 파이먼 형태의 대표 구성: Buff → PassiveSpell → Beam → 성공 검증 반동에서 탄약 차감과 재장전 차단을 유지하면서 조준 배율을 적용합니다. 운영 환경의 피해 유형·사운드·리소스팩·외부 명령어는 의도적으로 제외한 구성입니다.
 - 조준 상태에서 Paper를 정상 종료하고 같은 폐기용 서버에 테스트를 다시 실행하여 transient modifier 정리와 재시작·접속을 확인합니다. JVM 강제 종료 검증은 아닙니다.
 
-[커밋된 ADS 서버 검사](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#ads-integration-fixture)로 재현할 수 있습니다. 합성 클라이언트는 화면이나 물리적인 보행 속도를 측정하지 않습니다. 실제 마우스 감각, 양손 중복 아이템, 상호작용 블록, 지연·안티치트, 전체 운영 파이먼 구성은 추가 게임 내 검증이 필요합니다. 정확한 좌클릭 HOLD·실제 망원경·자동 탄퍼짐은 구현하지 않았습니다. 우클릭 입력과 선택 FOV 패킷은 아래 확장 검증에서 구분하여 보고합니다.
+[커밋된 ADS 서버 검사](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#ads-integration-fixture)로 재현할 수 있습니다. 합성 클라이언트는 화면이나 물리적인 보행 속도를 측정하지 않습니다. 실제 마우스 감각, 양손 중복 아이템, 상호작용 블록, 지연·안티치트, 전체 운영 파이먼 구성은 추가 게임 내 검증이 필요합니다. 정확한 좌클릭 HOLD·실제 망원경·자동 탄퍼짐은 구현하지 않았습니다. 우클릭 입력과 선택 FOV 패킷은 아래 확장 검증에서 구분하여 보고합니다.
 
 ## 우클릭 연사와 FOV 검증
 

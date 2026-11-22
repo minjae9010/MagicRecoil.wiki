@@ -6,9 +6,14 @@ Status: **experimental / human acceptance pending**. Compilation, local protocol
 
 Separates algorithm checks, running-server observations, and camera feel requiring a person. Use the checklist after installation/integration, or open [Troubleshooting](EN-Troubleshooting) for a failure.
 
+The detailed measurements below are the original 1.21.11/Beta 18 investigation. The current minimum versions and 2026-11-15 multi-version checks are in [Version compatibility](EN-Compatibility).
+
 <!-- toc:start -->
 ## On this page
 
+- [v0.3.0-alpha.3 release checks](#v030-alpha3-release-checks)
+- [Hit feature validation](#hit-feature-validation)
+- [Player PvP and swimming/gliding validation](#player-pvp-and-swimminggliding-validation)
 - [Environment](#environment)
 - [Automated checks](#automated-checks)
 - [Running-server observations](#running-server-observations)
@@ -19,6 +24,42 @@ Separates algorithm checks, running-server observations, and camera feel requiri
 - [Right-click firing and FOV verification](#right-click-firing-and-fov-verification)
 - [CrackShot controls verification](#crackshot-controls-verification)
 <!-- toc:end -->
+
+## v0.3.0-alpha.3 release checks
+
+All 229 Gradle tests passed. On Paper 1.21.4 / MagicSpells Beta 17, the same shot produced yaw/pitch (1°, -2°) standing, (1.5°, -3°) moving and (0.75°, -1.5°) moving while aimed. Paper 1.21.11 / Beta 18 passed hit, beam, aiming and reload checks. The indicator packet check observed the cooldown gauge on manual single shots and no gauge packets from automatic fire. Human camera feel remains a manual acceptance item.
+
+## Hit feature validation
+
+For v0.3.0-alpha.1 on 2026-11-16, **all 216 tests passed with zero exclusions or skips**, including the swimming/gliding eye-height regressions and the existing aiming, firing, and zoom tests from main. `clean build runtimeProbeJar` passed with the baseline Paper 1.21.4 / MagicSpells Beta 17 API. The complete suite was also checked with Paper 1.21.11 / Beta 18 and Paper 1.21.4 / Beta 19 with Java 25. The earlier isolated hit/aim development build had 182 tests; the release preserves main's additional functionality and tests.
+
+An isolated Paper 1.21.11 / MagicSpells Beta 18 / Java 21 server with a headless client verified:
+
+- Head/rear hit: 4 base × 2 head × 1.5 rear = 12 damage; common/head/rear callbacks each run once.
+- Body/front hit: 4 damage; common/body/front callbacks each run once.
+- Interpolated falloff at approximately 29.7 blocks against actual target health.
+- Wall impacts and misses cause no hit damage/hooks while retaining three existing recoil packets per shot.
+- Moving the shooter 30 blocks sideways during particle-projectile flight preserves launch-based damage.
+- Omitting the required callback argument causes no damage, hooks, or additional ray shot.
+- Both ray and particle shots preserve damage and callback counts after `/ms reload`.
+- Aim applies movement speed 0.065 and half recoil, restores speed on toggle/stop/reload, and preserves another plugin's speed modifier.
+
+See [runtime instructions](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#hit-detection-smoke-test) to reproduce. Model-specific head regions and production PvP plugins, shields, armor, latency, and anti-cheat combinations still need acceptance testing.
+
+## Player PvP and swimming/gliding validation
+
+On 2026-11-16, 92 runtime cases used **two connected Player entities** on Paper 1.21.11 / MagicSpells Beta 18 / Java 21. These were headless protocol clients, not human input or rendered-model inspection. Swimming began in water and gliding with an equipped elytra in the air; each case checked live swimming/gliding flags, pose, and bounding box without overriding `setPose`. Targets were stationary with gravity disabled, yaw 0°/90°, and pitch 0°. Regeneration was disabled, and damage events, actual health, and subspell counts were recorded together.
+
+| Check | Result |
+| --- | --- |
+| Standing/swimming/gliding × upper-box/body × six sides × ray/particle | 72/72 passed |
+| Front/back/left/right after rotating the victim 90° | 12/12 passed |
+| World PvP disabled: no damage or hit callbacks | 2/2 passed |
+| Independent expectation that eye-height hits are headshots | 6/6 passed, including the four previously failing swimming/gliding cases |
+
+**All 92 passed after correction.** The [before-fix report](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/docs/media/pvp-hit-results-before-eye-fix.json) recorded 88 passes and four failures. Swimming/gliding has a box height of about 0.6 and eyes at about 0.4, below the old head-strip minimum of about 0.45. The corrected region extends down to the actual eyes for these Player poses. Both ray and particle eye-height shots now invoke head callbacks and deal the expected 4 damage, while lower body hits retain 2 damage. Six-direction classification, rotated victims, and world PvP restrictions still pass. Expected damage and callback assertions were not changed.
+
+See the [after-fix per-case JSON](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/docs/media/pvp-hit-results.json) and [reproduction instructions](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#player-pvp-and-swimminggliding-test). This integration test is separate from the 216 Gradle tests and completed with exit code 0; unmet expectations still cause exit code 1. Moving-target interpolation, other gliding pitches, latency, and production protection-plugin combinations were not covered.
 
 ## Environment
 
@@ -32,7 +73,7 @@ Separates algorithm checks, running-server observations, and camera feel requiri
 
 ## Automated checks
 
-`./gradlew clean build runtimeProbeJar` succeeds with the real Paper/MagicSpells artifacts. **53 automated tests** pass:
+`./gradlew clean build runtimeProbeJar` succeeds with the real Paper/MagicSpells artifacts. **216 automated tests** pass:
 
 - Strict numeric/type/range validation and all distributed recoil examples.
 - First-shot rise, growth, vector caps, left/right sway, random bounds, and custom loop/hold/stop rules.
@@ -71,15 +112,15 @@ Current valorant checks additionally verify cumulative left/right offsets, cente
 
 The particle-projectile check uses `check-plugins: true` and the separate runtime probe to observe the first tracker velocity. It validates the supplied fixture's launch direction; it does not validate a production weapon that caches a different origin or aim.
 
-Reproduce using [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md). The fixture includes a dependency-pinned client, spell YAML, and optional `runtimeProbeJar` task. ProtocolLib is only an optional comparison tool, not a MagicRecoil requirement.
+Reproduce using [tests/runtime](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md). The fixture includes a dependency-pinned client, spell YAML, and optional `runtimeProbeJar` task. ProtocolLib is only an optional comparison tool, not a MagicRecoil requirement.
 
 ## Recorded recoil demo
 
-![Actual 18-shot recoil test](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.2.0-alpha.1/docs/media/recoil-demo.gif)
+![Actual 18-shot recoil test](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.3.0-alpha.3/docs/media/recoil-demo.gif)
 
 This section records **legacy 0.1.0-alpha.1 behavior**, not the current built-in pattern baseline.
 
-Recorded on 2026-11-14 using [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/spells-demo.yml), the same Paper/MagicSpells/addon versions listed above, and no mouse input. A Mineflayer MCP controller invoked `ms cast as RecoilCamera Demo_Burst`. Each projectile uses `targeting=none` to read the caster's current aim before the new recoil impulse. The held crossbow is a prop; this test does not implement mouse-triggered firing, ammunition, or damage.
+Recorded on 2026-11-14 using [spells-demo.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/spells-demo.yml), the same Paper/MagicSpells/addon versions listed above, and no mouse input. A Mineflayer MCP controller invoked `ms cast as RecoilCamera Demo_Burst`. Each projectile uses `targeting=none` to read the caster's current aim before the new recoil impulse. The held crossbow is a prop; this test does not implement mouse-triggered firing, ammunition, or damage.
 
 | Measurement | Before → after |
 | --- | --- |
@@ -96,7 +137,7 @@ The original 1280×720 PNG frames came from Minecraft's `ScreenshotRecorder`, vi
 
 The source capture contains 61 frames over about 12.1 seconds (**approximately 5 FPS**). The README GIF keeps seven seconds at the captured timing, scales the game image to 960×540, and adds a 64-pixel caption strip. It loops; the transition back to the initial target at the loop boundary is the GIF restarting. No generated game frames or motion interpolation are used. This sampling rate does not establish live animation smoothness or human mouse comfort.
 
-See [capture metadata](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/docs/media/recoil-demo.json) for hashes and [reproduction steps](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#visual-burst-fixture). A normal 1.21.11 client can run the same spell fixture without Fabric or the capture helper.
+See [capture metadata](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/docs/media/recoil-demo.json) for hashes and [reproduction steps](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#visual-burst-fixture). A normal 1.21.11 client can run the same spell fixture without Fabric or the capture helper.
 
 ## Human acceptance checklist
 
@@ -117,7 +158,7 @@ Use a real vanilla 1.21.11 client with the original weapon YAML. Compare identic
 - Perceptual superiority over RotateSpell or a native VALORANT-like renderer.
 - Real mouse comfort, high-latency synchronization, anti-cheat compatibility, or a production concurrency limit.
 - Correctness of the missing original production gun, its ammunition variables, reload conditions, or custom `ms-*.jar` binaries.
-- Minecraft 26.3, Folia, and alternative MagicSpells releases.
+- Minecraft 26.3, Folia, and combinations beyond the checks listed in [Version compatibility](EN-Compatibility).
 
 A client mod with frame-based additive recoil is the next step if the vanilla client cannot meet the feel requirement. This alpha should be evaluated, not described as having completed that acceptance test.
 
@@ -136,7 +177,7 @@ Test date: **2026-11-15 (Asia/Seoul)**. Target: Paper **1.21.11 build 132**, com
 - Representative Paimon fixture: Buff → PassiveSpell → Beam → success-gated recoil preserves ammunition consumption and reload blocking while ADS scales recoil. This intentionally omits the production damage types, sounds, resource pack and external commands.
 - The fixture stops Paper with ADS active; transient modifier cleanup, clean restart and join are checked by rerunning the fixture against the same disposable server. This is not a JVM crash test.
 
-Run [the committed ADS fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#ads-integration-fixture). Its headless clients do not render FOV or measure physical walking speed. Human mouse feel, off-hand duplicate-item bindings, interactable blocks, network latency/anti-cheat and the complete production Paimon configuration remain acceptance checks. Exact left-click HOLD, native spyglass and automatic spread have no implementation to test. See the new firing/FOV checks below for right-click tracking and optional FOV packets.
+Run [the committed ADS fixture](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#ads-integration-fixture). Its headless clients do not render FOV or measure physical walking speed. Human mouse feel, off-hand duplicate-item bindings, interactable blocks, network latency/anti-cheat and the complete production Paimon configuration remain acceptance checks. Exact left-click HOLD, native spyglass and automatic spread have no implementation to test. See the new firing/FOV checks below for right-click tracking and optional FOV packets.
 
 ## Right-click firing and FOV verification
 

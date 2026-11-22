@@ -1,14 +1,10 @@
 # MagicRecoil Wiki
 
-[v0.3.0-alpha.2](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.3.0-alpha.2) · Paper 1.21.4+ · Java 21+ · MagicSpells 4.0-Beta-17+
+v0.3.0-alpha.3 · Paper 1.21.4+ · Java 21+ · MagicSpells 4.0-Beta-17+
 
-기존 총기에 시점 반동을 연결하는 안내입니다. **설치 → 반동 규칙 → 총기 연결 → 실제 테스트** 순서로 읽으세요.
+MagicRecoil은 Minecraft에서 발사할 때 시점이 얼마나 움직이는지, 조준 중에 이동 속도가 어떻게 바뀌는지, 명중하면 어떤 효과가 발생하는지 주문별로 설정합니다.
 
-Relative camera recoil for existing MagicSpells guns. Follow **installation → recoil rules → integration → acceptance testing**.
-
-기존 총기에 헤드샷·방향·거리별 피해를 적용하고 파티클 발사체와 빔을 연동할 수 있습니다. 단발 발사 주문은 클릭 쿨다운을 개별 설정할 수 있습니다.
-
-Configure headshots and directional or distance-based damage for existing particle projectiles and beams. Single-shot spells can set their own click cooldown.
+Configure how the camera kicks when a player fires, how fast they move while aiming, and what happens when a shot hits.
 
 <!-- toc:start -->
 ## 목차
@@ -20,12 +16,13 @@ Configure headshots and directional or distance-based damage for existing partic
 
 ## 바로 시작 / Start here
 
-- **처음 설치:** [설치와 첫 발사](KO-Getting-Started)
-- **수평이 안 움직임:** [수평 반동 진단](KO-Troubleshooting#수평-반동이-없음)
-- **반동 숫자 이해:** [계산식과 패턴](KO-Recoil-Logic)
-- **우클릭 연사·좌클릭 줌:** [설정과 파이먼 연결](KO-Aiming#우클릭-자동-사격)
-- **Right-click fire / left-click zoom:** [Controls and setup](EN-Aiming#right-click-automatic-fire)
-- **English:** [Documentation home](EN-Home)
+| 하고 싶은 일 / Goal | 한국어 | English |
+| --- | --- | --- |
+| 처음 설치하고 게임에서 확인 / Try a first shot | [설치와 첫 발사](KO-Getting-Started) | [Getting started](EN-Getting-Started) |
+| 한 발의 세기 바꾸기 / Adjust the kick | [예시로 읽는 설정](KO-Configuration#예시로-읽는-설정) | [Read a spell by example](EN-Configuration#read-a-spell-by-example) |
+| 조준할 때 속도와 반동 조정 / Tune aim | [조준 속성](KO-Configuration#조준-속성) | [Aim settings](EN-Configuration#aim-settings) |
+| 명중 피해와 헤드샷 조정 / Tune hit damage | [명중 속성](KO-Hit-Detection#데미지와-설정-범위) | [Hit properties](EN-Hit-Detection#damage-and-option-ranges) |
+| 좌우 반동이 보이지 않음 / No sideways kick | [수평 반동 진단](KO-Troubleshooting#수평-반동이-없음) | [Troubleshooting](EN-Troubleshooting) |
 
 ## 문서 지도 / Documentation map
 
@@ -33,11 +30,11 @@ Configure headshots and directional or distance-based damage for existing partic
 | --- | --- | --- |
 | 문서 안내 / Documentation | [문서 안내](KO-Home) | [Documentation](EN-Home) |
 | 설치와 첫 발사 / Getting started | [설치와 첫 발사](KO-Getting-Started) | [Getting started](EN-Getting-Started) |
+| 버전 호환 안내 / Version compatibility | [버전 호환 안내](KO-Compatibility) | [Version compatibility](EN-Compatibility) |
 | 반동 계산과 수평 규칙 / Recoil logic | [반동 계산과 수평 규칙](KO-Recoil-Logic) | [Recoil logic](EN-Recoil-Logic) |
-| 설정 전체 표 / Configuration | [설정 전체 표](KO-Configuration) | [Configuration](EN-Configuration) |
+| 설정 속성 안내 / Spell settings | [설정 속성 안내](KO-Configuration) | [Spell settings](EN-Configuration) |
 | 기존 총기 연결 / Gun integration | [기존 총기 연결](KO-Integration) | [Gun integration](EN-Integration) |
-| 명중·피해 / Hit detection and damage | [명중 설정과 파티클·빔 연동](KO-Hit-Detection) | [Hit settings and particle/beam integration](EN-Hit-Detection) |
-| 단발 클릭 / Single-shot clicks | [쿨다운과 단발 예제](KO-Integration#단발-클릭-간격) | [Cooldown and single-shot example](EN-Integration#single-shot-click-timing) |
+| 명중 판정과 적중 스펠 / Hit detection and callbacks | [명중 판정과 적중 스펠](KO-Hit-Detection) | [Hit detection and callbacks](EN-Hit-Detection) |
 | 조준과 입력 한계 / Aiming and input limits | [조준과 입력 한계](KO-Aiming) | [Aiming and input limits](EN-Aiming) |
 | 기존 총기 구현 비교 / Existing gun plugin comparison | [기존 총기 구현 비교](KO-Input-Comparison) | [Existing gun plugin comparison](EN-Input-Comparison) |
 | 증상별 문제 해결 / Troubleshooting | [증상별 문제 해결](KO-Troubleshooting) | [Troubleshooting](EN-Troubleshooting) |

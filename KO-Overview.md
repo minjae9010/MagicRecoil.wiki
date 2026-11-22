@@ -2,7 +2,7 @@
 
 [English](EN-Overview) · [한국어](KO-Overview) · [상세 한국어 문서](KO-Home) · [Wiki](https://github.com/minjae9010/MagicRecoil/wiki)
 
-**Paper 1.21.11에서 기존 MagicSpells 총기에 상대 시점 반동을 추가하는 애드온입니다.**
+**Paper 1.21.4 이상에서 기존 MagicSpells 총기에 시점 반동을 추가하는 애드온입니다.**
 
 발사체, 탄약, 데미지, 재장전, 효과, 연사 로직은 기존 설정을 사용합니다. 기존 반동 주문을 `RecoilSpell`로 교체하면 한 발의 yaw/pitch 변화량을 여러 서버 틱으로 나누어 적용합니다. 마우스로 반동을 제어할 수 있도록 상대 회전을 사용하며, 기본값에서는 시점을 이전 각도로 강제로 되돌리지 않습니다.
 
@@ -10,11 +10,12 @@
 
 처음 사용하면 **[빠른 시작](KO-Getting-Started)**부터 읽으세요. 수평 반동 문제는 **[증상별 진단](KO-Troubleshooting)**, 전체 문서 탐색은 **[문서 안내](KO-Home)** 또는 **[Wiki](https://github.com/minjae9010/MagicRecoil/wiki)**에서 시작할 수 있습니다.
 
-현재 릴리스: **[v0.2.0-alpha.1](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.2.0-alpha.1)** — 기존 총기 아이템과 발사 처리를 유지하는 우클릭 연사·좌클릭 줌을 추가했습니다.
+이 버전은 이동 중 반동 배율, 첫 발부터 적용되는 수평 패턴, 단발 쿨타임 표시를 추가합니다. [v0.3.0-alpha.3](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.3.0-alpha.3)
 
 <!-- toc:start -->
 ## 목차
 
+- [헤드샷·방향·거리 데미지와 적중 스펠](#헤드샷방향거리-데미지와-적중-스펠)
 - [우클릭 연사와 좌클릭 줌](#우클릭-연사와-좌클릭-줌)
 - [반동 테스트 GIF](#반동-테스트-gif)
 - [지원 환경](#지원-환경)
@@ -30,6 +31,29 @@
 - [선택 기능: 조준](#선택-기능-조준)
 <!-- toc:end -->
 
+## 헤드샷·방향·거리 데미지와 적중 스펠
+
+`dev.magicrecoil.spells.HitSpell`로 즉시 명중 사격 또는 기존 `ParticleProjectileSpell`의 적중 콜백을 처리합니다. 머리·몸통, 피격자 기준 앞·뒤·좌·우·위·아래, 거리별 선형 배율을 설정하고 공통·머리/몸통·방향별 후속 스펠을 실행할 수 있습니다.
+
+```yaml
+MyGun_Hit:
+  spell-class: dev.magicrecoil.spells.HitSpell
+  helper-spell: true
+  can-target: [players, nonplayers]
+  damage: 6
+  headshot-multiplier: 2
+  direction-multipliers: {back: 1.5}
+  distance-damage:
+    - {distance: 0, multiplier: 1}
+    - {distance: 50, multiplier: 0.5}
+  # 효과 스펠을 별도로 정의한 다음 주석을 해제하세요.
+  # spell-on-headshot: MyGun_HeadshotEffect
+```
+
+기존 파티클 발사체에는 `spell-on-hit-entity: "MyGun_Hit(targeting=entity_from_location)"`를 연결합니다. 즉시 사격은 반동 전에 `"MyGun_Hit(targeting=none)"`를 실행합니다. 수영·활강 플레이어도 눈높이 명중은 헤드샷이며 아래쪽 몸통은 구분합니다. 피해 중복을 막도록 이전 데미지 콜백을 교체하고, 반동은 발사 성공 직후에 유지하세요. [전체 안내](KO-Hit-Detection) · [완성 YAML 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/hit-integration.yml).
+
+**자동 테스트 216개와 두 플레이어 PvP·자세 검증 92개 모두 통과**했습니다. 이전에 실패한 수영·활강 눈높이 4개도 포함합니다. 실제 연결된 Player를 자동 클라이언트로 검사했으며, 렌더링·사람의 조작·이동 표적·지연·보호 플러그인 조합은 별도 검수가 필요합니다. 전체 빌드/API 검사와 일반 명중·조준·리로드 회귀 결과는 [테스트 문서](KO-Testing)에 있습니다.
+
 ## 우클릭 연사와 좌클릭 줌
 
 | 조작 | 동작 |
@@ -39,15 +63,15 @@
 | 좌클릭 | Slowness 줌 ON/OFF. 조준 중 이동속도가 줄고 반동 배율은 1.0 유지 |
 | 재장전·무기 교체·사망·로그아웃 | 연결한 훅으로 발사를 중지하고 조준 정리 |
 
-기존 총기 설정에 [right-click-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)과 [aim-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/aim-paimon.yml)을 병합하세요. 현재 magic item, 탄약 변수, 재장전 조건, 발사체·소리·반동 주문을 유지합니다. 기존 사격 Buff의 마우스 바인딩을 제거하여 연사 루프를 하나만 실행하고, 이벤트 없는 direct 재장전에는 StopAutoFireSpell을 맨 앞에서 호출하세요. [전체 설정과 연동 안내](KO-Aiming)에서 세부 옵션과 이전 조작을 설명합니다.
+기존 총기 설정에 [right-click-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/right-click-paimon.yml)과 [aim-paimon.yml](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/aim-paimon.yml)을 병합하세요. 현재 magic item, 탄약 변수, 재장전 조건, 발사체·소리·반동 주문을 유지합니다. 기존 사격 Buff의 마우스 바인딩을 제거하여 연사 루프를 하나만 실행하고, 이벤트 없는 direct 재장전에는 StopAutoFireSpell을 맨 앞에서 호출하세요. [전체 설정과 연동 안내](KO-Aiming)에서 세부 옵션과 이전 조작을 설명합니다.
 
-클라이언트 모드와 ProtocolLib은 필요 없습니다. BUFFERED_CLICK 모드는 총기를 망원경으로 바꾸거나 사용 컴포넌트를 붙이지 않습니다. 클라이언트 FOV 효과가 0%면 화면 확대는 보이지 않으며 시각적인 확대 정도와 전체 운영 총기는 게임 내 확인이 필요합니다. 자동 테스트 115개와 실제 Paper 입력·탄약/반동·포션 복원·재시작 검사를 통과했습니다. [검증 결과](KO-Testing#crackshot-조작-검증)를 참고하세요.
+클라이언트 모드와 ProtocolLib은 필요 없습니다. BUFFERED_CLICK 모드는 총기를 망원경으로 바꾸거나 사용 컴포넌트를 붙이지 않습니다. 클라이언트 FOV 효과가 0%면 화면 확대는 보이지 않으며 시각적인 확대 정도와 전체 운영 총기는 게임 내 확인이 필요합니다. 현재 릴리즈는 자동 테스트 216개를 통과했으며, 기존 연사·줌의 실제 Paper 입력·탄약/반동·포션 복원·재시작 검증 기록도 유지합니다. [검증 결과](KO-Testing#crackshot-조작-검증)를 참고하세요.
 
 ## 반동 테스트 GIF
 
-![Minecraft에서 18발 연사 시 반동이 누적되는 실제 화면](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.2.0-alpha.1/docs/media/recoil-demo.gif)
+![Minecraft에서 18발 연사 시 반동이 누적되는 실제 화면](https://raw.githubusercontent.com/minjae9010/MagicRecoil/v0.3.0-alpha.3/docs/media/recoil-demo.gif)
 
-로컬 Paper 서버의 실제 Minecraft 1.21.11 화면을 MCP로 캡처했습니다. 3틱 간격으로 18발을 발사하며 `auto-return: false`, 마우스 보정 없음 설정입니다. 석궁은 화면 표시용이고 발사는 MagicSpells 주문으로 실행합니다. 캡처 속도는 약 **5 FPS**이므로 반동 누적과 최종 시점을 확인하는 용도이며, 실시간 부드러움 평가는 별도로 해야 합니다. [촬영 상세](KO-Testing#반동-시연-녹화)와 [재현용 구성](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/tests/runtime/README.md#visual-burst-fixture)을 참고하세요.
+로컬 Paper 서버의 실제 Minecraft 1.21.11 화면을 MCP로 캡처했습니다. 3틱 간격으로 18발을 발사하며 `auto-return: false`, 마우스 보정 없음 설정입니다. 석궁은 화면 표시용이고 발사는 MagicSpells 주문으로 실행합니다. 캡처 속도는 약 **5 FPS**이므로 반동 누적과 최종 시점을 확인하는 용도이며, 실시간 부드러움 평가는 별도로 해야 합니다. [촬영 상세](KO-Testing#반동-시연-녹화)와 [재현용 구성](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/tests/runtime/README.md#visual-burst-fixture)을 참고하세요.
 
 > 이 GIF는 **0.1.0-alpha.1의 이전 패턴**을 촬영한 기록입니다. 현재 내장 valorant는 좌우 중심 이동과 누적 상승 상한을 사용하므로 결과가 다릅니다.
 
@@ -55,20 +79,20 @@
 
 | 구성 요소 | 대상 |
 | --- | --- |
-| 서버 | Paper **1.21.11**, **132번 빌드**에서 검증 |
-| Java | 빌드와 서버 모두 **21** |
-| MagicSpells | 공식 **4.0-Beta-18** |
+| 서버 | Paper **1.21.4 이상**, 호환되는 네이티브 회전 API 필요 |
+| Java | **21 이상**. 서버가 요구하는 Java 사용(26.x는 Java 25) |
+| MagicSpells | **4.0-Beta-17 이상**. API가 호환되는 이후 베타·RC·정식 버전 포함 |
 | 빌드 | **Gradle 9.3.0**, Wrapper 포함 |
 | ProtocolLib | 불필요 |
-| 클라이언트 | Java Edition 1.21.11, 기본 반동에 별도 모드 불필요 |
+| 클라이언트 | 서버와 일치하는 바닐라 Java 클라이언트. 기본 반동에 모드 불필요 |
 
-요청서의 `ms-MagicSpells-4.0-Beta-18.jar`는 파일명만으로 공식 배포본과 동일한지 확인할 수 없습니다. 이 프로젝트는 체크섬을 고정한 공식 Beta 18 JAR로 컴파일합니다. 공식 배포본에는 자체 EffectLib이 포함되어 있으며, MagicRecoil은 별도 EffectLib을 직접 사용하지 않습니다. 기존 배포본이 요구하는 의존성은 유지하세요. 요청서에 적힌 별도의 `ms-EffectLib-9.0.jar`는 첨부되지 않아 해당 바이너리를 시험하지 못했습니다.
+체크섬을 고정한 공식 MagicSpells Beta 17 API로 컴파일하고, 시작 시 필요한 API를 확인합니다. 파일명만 바꾼 JAR은 바이너리 호환성을 보장하지 않습니다. 공식 배포본에는 자체 EffectLib이 포함되어 있으며, MagicRecoil은 별도 EffectLib을 직접 사용하지 않습니다. 기존 MagicSpells 배포본이 요구하는 의존성은 유지하세요.
 
-다른 Minecraft 버전, Folia, 버전 변환 프록시, 수정된 MagicSpells는 검증하지 않았습니다. 1.21.11 및 Beta 18이 아니면 플러그인을 비활성화합니다. 버전별 회전 어댑터를 분리했지만 **26.3 지원은 아직 포함되지 않았습니다**.
+버전 완전 일치 제한을 제거했습니다. 이후 버전도 필요한 API가 호환되면 허용하고, API가 맞지 않으면 시작 시 원인을 출력하고 중지합니다. 상대 회전을 지원하는 서버는 상대 회전을, 이전 프로토콜은 절대각도 회전 전용 패킷을 자동 선택합니다. 절대각도 패킷은 전송 중 마우스 입력을 덮어쓸 수 있습니다. Folia는 지원하지 않으며 버전 변환·수정 배포본은 별도 검증이 필요합니다. [버전 호환 안내](KO-Compatibility)에 기준과 검증 범위를 정리했습니다.
 
 ## 설치
 
-1. [Releases](https://github.com/minjae9010/MagicRecoil/releases/tag/v0.2.0-alpha.1)에서 `MagicRecoil-0.2.0-alpha.1.jar`를 받거나 아래 방법으로 빌드합니다.
+1. 아래 방법으로 현재 `MagicRecoil-0.3.0-alpha.3.jar`를 빌드하거나, [Releases](https://github.com/minjae9010/MagicRecoil/releases)에서 필요한 호환 범위의 배포본을 선택합니다.
 2. 서버를 종료하고 MagicSpells와 함께 `plugins/`에 넣습니다. `plugins/MagicSpells/` 안에는 중복 JAR을 넣지 않습니다.
 3. `plugins/MagicSpells/spells-recoil.yml`에 다음 주문을 작성합니다.
 
@@ -78,7 +102,7 @@
      recoil: 2.5
    ```
 
-4. 서버를 시작합니다. 콘솔에서 `Enabled relative rotation` 메시지와 주문 로딩 오류 유무를 확인합니다.
+4. 서버를 시작합니다. 콘솔에서 `Enabled rotation:` 메시지와 주문 로딩 오류 유무를 확인합니다.
 5. 콘솔에서 `ms cast as 플레이어이름 MyGun_Recoil`로 시험합니다. 플레이어의 `/ms cast MyGun_Recoil`은 MagicSpells 권한과 주문 소유 조건을 충족해야 합니다.
 6. 실제 총기에는 [연동 가이드](KO-Integration)에 따라 발사 성공 조건과 재장전 중지 처리를 연결합니다.
 
@@ -148,7 +172,7 @@ auto-return: false
 
 ## 기능
 
-- 플레이어별 연사 증가, `valorant` / `vertical` / `random` / `custom` 패턴.
+- 플레이어별 연사 증가, `valorant` / `vertical` / `horizontal` / `random` / `custom` 패턴.
 - AR, SMG, LMG, SR, DMR, SG, 권총 예시. 총기 분류를 Java 코드에 고정하지 않습니다.
 - 사용자 패턴의 반복, 마지막 점 유지, 종료 후 무반동 처리.
 - 위치·속도·텔레포트 확인 번호가 없는 상대 회전 전용 패킷.
@@ -169,8 +193,8 @@ auto-return: false
 | [구조와 기술 조사](KO-Architecture) | Paper API·상대 패킷·ProtocolLib·NMS 비교 |
 | [테스트와 한계](KO-Testing) | 실제 확인한 항목, 재현 절차, 수동 검수 항목 |
 | [개발 가이드](KO-Development) | 빌드, 코드 구조, CI, 차기 버전 대응 |
-| [총기 예시 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/recoil-examples.yml) | 숫자 중심 프리셋과 사용자 패턴 |
-| [총기 반동 연동 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/weapon-integration.yml) | 기존 반동 주문 블록만 교체 |
+| [총기 예시 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/recoil-examples.yml) | 숫자 중심 프리셋과 사용자 패턴 |
+| [총기 반동 연동 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/weapon-integration.yml) | 기존 반동 주문 블록만 교체 |
 
 범용 연동 예시는 `Weapon_AR_Recoil`, `Weapon_AR_Projectile` 같은 영어 식별자를 사용하므로 기존 총기에 맞춰 모든 참조를 연결해야 합니다. 원본 전체를 검토·수정한 완성본은 아닙니다. 탄약·발사체·재장전·효과·ON/OFF 로직은 원본에서 유지하고 검증해야 합니다.
 
@@ -186,7 +210,7 @@ auto-return: false
 
 ## Gradle 빌드
 
-JDK 21을 설치하고 `JAVA_HOME`을 설정합니다. 최초 빌드는 Gradle, Paper 개발 번들, MagicSpells 공식 배포본, 테스트 의존성을 받기 위한 인터넷 연결이 필요합니다.
+JDK 21을 설치하고 `JAVA_HOME`을 설정합니다. 최초 빌드는 Gradle, Paper API, MagicSpells 공식 배포본, 테스트 의존성을 받기 위한 인터넷 연결이 필요합니다.
 
 ```powershell
 # Windows
@@ -198,7 +222,7 @@ JDK 21을 설치하고 `JAVA_HOME`을 설정합니다. 최초 빌드는 Gradle, 
 ./gradlew clean build
 ```
 
-설치할 파일은 `build/libs/MagicRecoil-0.2.0-alpha.1.jar`입니다. `-sources.jar`는 소스 배포용입니다. 완성 JAR에는 Paper, Minecraft, MagicSpells, ProtocolLib, EffectLib을 포함하지 않습니다. `./gradlew test`의 보고서는 `build/reports/tests/test/index.html`에 생성됩니다. GitHub Actions에서도 Linux와 Windows 빌드·테스트를 수행합니다.
+설치할 파일은 `build/libs/MagicRecoil-0.3.0-alpha.3.jar`입니다. `-sources.jar`는 소스 배포용입니다. 완성 JAR에는 Paper, Minecraft, MagicSpells, ProtocolLib, EffectLib을 포함하지 않습니다. `./gradlew test`의 보고서는 `build/reports/tests/test/index.html`에 생성됩니다. GitHub Actions에서도 Linux와 Windows 빌드·테스트를 수행합니다.
 
 ## 도입 전에 확인할 한계
 
@@ -213,8 +237,8 @@ JDK 21을 설치하고 `JAVA_HOME`을 설정합니다. 최초 빌드는 Gradle, 
 
 ## 라이선스
 
-[GPL-3.0-only](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/LICENSE). MagicSpells, PaperMC, Mojang, Microsoft, Riot Games의 공식 제품이 아닙니다. `valorant`는 위로 상승한 뒤 좌우로 흔들리는 형태를 설명하는 이름이며 해당 게임의 실제 패턴 데이터를 복제하지 않았습니다.
+[GPL-3.0-only](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/LICENSE). MagicSpells, PaperMC, Mojang, Microsoft, Riot Games의 공식 제품이 아닙니다. `valorant`는 위로 상승한 뒤 좌우로 흔들리는 형태를 설명하는 이름이며 해당 게임의 실제 패턴 데이터를 복제하지 않았습니다.
 
 ## 선택 기능: 조준
 
-[조준·사격 설정](KO-Aiming)에서 우클릭 AutoFire, 좌클릭 조준, 무기별 반동 감소와 transient 속도 modifier를 설명합니다. 기본 CrackShot식 모드는 총기 아이템을 수정하지 않고 5틱 발사 버퍼를 보충합니다. 좌클릭 Slowness 조준 예제는 기존 반동을 유지하고 조준 중 이동속도를 낮춥니다. 기본 사용·타임아웃 입력과 abilities 패킷 FOV도 선택할 수 있습니다. 확대는 클라이언트 FOV 효과 설정의 영향을 받으며 실제 망원경 배율은 아닙니다. 기존 Buff 사격도 유지합니다. [총기 플러그인 비교](KO-Input-Comparison)와 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.2.0-alpha.1/examples/right-click-paimon.yml)를 참고하세요. 정확한 좌클릭 HOLD와 자동 탄퍼짐 재정의는 계속 제외합니다.
+[조준·사격 설정](KO-Aiming)에서 우클릭 AutoFire, 좌클릭 조준, 무기별 반동 감소와 transient 속도 modifier를 설명합니다. 기본 CrackShot식 모드는 총기 아이템을 수정하지 않고 5틱 발사 버퍼를 보충합니다. 좌클릭 Slowness 조준 예제는 기존 반동을 유지하고 조준 중 이동속도를 낮춥니다. 기본 사용·타임아웃 입력과 abilities 패킷 FOV도 선택할 수 있습니다. 확대는 클라이언트 FOV 효과 설정의 영향을 받으며 실제 망원경 배율은 아닙니다. 기존 Buff 사격도 유지합니다. [총기 플러그인 비교](KO-Input-Comparison)와 [파이먼 연사 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/right-click-paimon.yml)를 참고하세요. 정확한 좌클릭 HOLD와 자동 탄퍼짐 재정의는 계속 제외합니다.
