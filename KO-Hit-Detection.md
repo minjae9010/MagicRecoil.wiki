@@ -2,7 +2,7 @@
 
 [한국어 목차](KO-Home) · [English](EN-Hit-Detection)
 
-`dev.magicrecoil.spells.HitSpell`은 선택적으로 추가하는 공격 주문입니다. 기존 `RecoilSpell`과 `StopRecoilSpell`의 설정과 동작은 유지됩니다. 탄약·발사 조건·재장전은 기존 총기가 담당합니다. [전체 YAML 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/hit-integration.yml)를 실제 주문 이름에 맞춰 연결하세요.
+`dev.magicrecoil.spells.HitSpell`은 선택적으로 추가하는 공격 주문입니다. 기존 `RecoilSpell`과 `StopRecoilSpell`의 설정과 동작은 유지됩니다. 탄약·발사 조건·재장전은 기존 총기가 담당합니다. [전체 YAML 예제](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.4/examples/hit-integration.yml)를 실제 주문 이름에 맞춰 연결하세요.
 
 <!-- toc:start -->
 ## 목차
@@ -71,7 +71,7 @@ MyGun_Beam:
 
 `BeamHitSpell`은 MagicSpells의 `BeamSpell`을 확장합니다. 빔의 `effects`, `spell-on-hit-ground`, `max-distance`, 대상 조건과 관통은 빔 주문이 처리합니다. `spell`은 직접 `HitSpell`을 가리키는 동기 콜백으로 설정합니다. 빔이 실제로 검사한 구간에서 몸체 교차점을 복원하며, 반경에만 걸린 대상은 몸통으로 판정합니다. 거리 배율에는 빔 원점부터 명중점까지의 직선 거리를 사용합니다. 반동의 `require-success-of`에는 `MyGun_Beam`을 지정합니다.
 
-파이먼 전체 구성은 [빔 연동 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.3/examples/spells-paimon-beam.yml)을 참고하세요.
+파이먼 전체 구성은 [빔 연동 YAML](https://github.com/minjae9010/MagicRecoil/blob/v0.3.0-alpha.4/examples/spells-paimon-beam.yml)을 참고하세요.
 
 ## 방향과 헤드샷 규칙
 
@@ -95,12 +95,21 @@ MyGun_Beam:
 기본 적용량 = damage × 거리 배율 × 방향 배율 × 헤드샷 배율 × power
 ```
 
+`damage`에는 숫자 또는 따옴표로 감싼 MagicSpells 수식을 쓸 수 있습니다. 명중할 때마다 해당 주문의 시전 데이터로 수식을 계산한 뒤 배율을 적용합니다.
+
+```yaml
+damage: "10 + ( 0.8 * %var:Orias_Charge:0% )"
+power-affects-damage: false
+```
+
+`Orias_Charge`가 0이면 기본 피해는 10, 5이면 14입니다. 변수 표기의 `:0`은 소수점 아래 0자리로 반올림합니다. 시전자의 값을 반올림 없이 읽으려면 `%castervar:Orias_Charge%`를 쓰세요. 문법이 잘못된 수식은 로딩 오류가 납니다. 명중 시 수식이 허용 범위 안의 숫자를 반환하지 못하면 기본 피해를 0으로 처리하고 적중 연계는 실행합니다.
+
 몸통의 헤드샷 배율은 1입니다. `power-affects-damage: false`이면 power 항도 1입니다. 거리 배율은 지점 사이를 선형 보간하고 첫 지점 이전·마지막 지점 이후는 양끝 배율로 고정합니다. 위 예제의 32.5블록은 거리 배율 0.75입니다. 배율을 증가시키는 곡선도 가능합니다. 거리 0부터 엄격한 오름차순을 권장하며 중복·역순·비정상 숫자는 로딩 오류입니다.
 
 | 속성 | 기본값 | 범위와 적용 효과 |
 | --- | --- | --- |
 | `range` | 64 | 0.1..512블록. 즉시 사격으로 대상을 찾는 최대 거리입니다. 빔이나 파티클 발사체는 해당 주문의 `max-distance`를 사용합니다. |
-| `damage` | 4 | 0..1,000,000 체력 단위. 배율과 방어 효과 적용 전의 피해입니다. 4는 하트 두 칸이며, 0이면 적중 효과만 실행할 수 있습니다. |
+| `damage` | 4 | 숫자 또는 따옴표로 감싼 MagicSpells 수식. 배율과 방어 효과 적용 전 피해의 범위는 0..1,000,000 체력 단위입니다. 4는 하트 두 칸이며, 0이면 적중 효과만 실행할 수 있습니다. |
 | `damage-type` | `minecraft:arrow` | 데이터팩을 포함한 Minecraft 레지스트리의 피해 유형 키 |
 | `power-affects-damage` | `true` | 켜면 시전 시 전달받은 주문 위력(`power`)을 피해에 곱합니다. 끄면 위력이 달라져도 이 항의 배율은 1입니다. |
 | `headshot-entities` | `[PLAYER]` | 헤드샷을 허용할 Bukkit 엔티티 이름 목록입니다. `[PLAYER, ZOMBIE]`면 둘 다 머리 판정을 받고, `[]`면 모든 명중을 몸통으로 처리합니다. |
